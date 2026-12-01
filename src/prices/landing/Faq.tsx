@@ -48,8 +48,9 @@ const FAQS: readonly Faq[] = [
     open: true,
     answer: (
       <>
-        Sign in with Discord and the key is issued immediately. Two things are
-        checked when you ask for one: membership of the{' '}
+        Sign in with Discord, then press Get API Key on the Prices API tab: the
+        key is issued immediately. Two things are checked when you ask for one:
+        membership of the{' '}
         <Link href={STELLAR_DISCORD_INVITE}>Stellar Developers Discord</Link>,
         and a Discord account that is not brand new.
       </>
@@ -73,7 +74,7 @@ const FAQS: readonly Faq[] = [
   {
     question: 'Is the API free?',
     answer:
-      'Yes. There is no paid tier and no credit card is required. The free tier is the whole product.',
+      'Yes, with a key: there is no paid plan and no credit card. Without a key, an agent or a script can pay per request in USDC through x402 instead, 0.001 USDC a price; today that is a testnet preview, paid in testnet USDC, for XLM and USDC only. The quick start shows both ways.',
   },
   {
     question: 'How often are prices updated?',

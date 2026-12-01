@@ -22,7 +22,7 @@ const STEPS: readonly { title: string; body: string }[] = [
   },
   {
     title: 'Receive your key',
-    body: 'Generated instantly, shown on screen. Always accessible from your dashboard.',
+    body: 'Press Get API Key: generated instantly, shown on screen. Always accessible from your dashboard.',
   },
   {
     title: 'Make your first call',

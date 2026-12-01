@@ -17,8 +17,8 @@ const DIRECTORY = [
   {
     path: "sorobanscan-api/",
     href: `#${ANCHORS.sorobanScanApi}`,
-    about: "Contracts, transactions, events",
-    live: false,
+    about: "Contracts, transactions, events, per request",
+    live: true,
   },
 ];
 
@@ -61,12 +61,12 @@ export function Hero() {
     <div className="first-screen">
       <section aria-labelledby="hero-title" className="wrap hero">
         <div className="hero-copy">
-          <p className="status">2 APIs live · 1 coming soon</p>
+          <p className="status">3 APIs live</p>
           <h1 id="hero-title">Stellar data and payments, as APIs</h1>
           <p className="hero-lead">
-            Token prices, x402 payments with a Bazaar that AI agents search and, soon, the full
-            Soroban Scan index. Three APIs from the team behind Soroban Scan, built for developers
-            and agents on Stellar.
+            Token prices, x402 payments with a Bazaar that AI agents search, and the Soroban Scan
+            index sold per request. Three APIs from the team behind Soroban Scan, built for
+            developers and agents on Stellar.
           </p>
           <div className="btn-row">
             <a className="btn btn-primary" href={`#${ANCHORS.products}`}>

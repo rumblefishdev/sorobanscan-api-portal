@@ -6,7 +6,7 @@ import { ANCHORS } from "../links";
 const FLOW = [
   { name: "Prices API", kind: "live" },
   { name: "x402 Facilitator", kind: "live" },
-  { name: "Soroban Scan API", kind: "soon" },
+  { name: "Soroban Scan API", kind: "live" },
   { name: "Your app", kind: "app" },
 ] as const;
 
@@ -25,7 +25,7 @@ const STEPS = [
   {
     label: "03 · Verify",
     title: "See it on chain",
-    text: "Every settlement links to Soroban Scan today. Soon you can query it programmatically.",
+    text: "Every settlement links to Soroban Scan, and an agent can read the transaction from its API, paying per request.",
   },
 ];
 

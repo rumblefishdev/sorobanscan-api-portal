@@ -91,7 +91,7 @@ it("keeps the hero and its strip in one block, the strip last", () => {
 
 it("lists the three products in the hero's terminal", () => {
   renderAt("/api/");
-  expect(screen.getByText("2 APIs live · 1 coming soon")).toBeTruthy();
+  expect(screen.getByText("3 APIs live")).toBeTruthy();
   for (const [name, href] of [
     ["prices-api/", "/api/prices-api/"],
     ["x402-facilitator/", "/api/x402-facilitator/"],
@@ -107,8 +107,8 @@ it("has a card per product, linked as the design links it", () => {
     expect(within(products).getByRole("heading", { level: 3, name })).toBeTruthy();
   expect(within(products).getByRole("link", { name: "Explore Prices API" }).getAttribute("href")).toBe("/api/prices-api/");
   expect(within(products).getByRole("link", { name: "Explore x402 Facilitator" }).getAttribute("href")).toBe("/api/x402-facilitator/");
-  expect(within(products).getByRole("link", { name: "See what’s coming" }).getAttribute("href")).toBe("#soroban-scan-api");
-  for (const text of ["api.sorobanscan.com/prices", "x402-facilitator.sorobanscan.com", "api.sorobanscan.com/scan"])
+  expect(within(products).getByRole("link", { name: "See how to pay" }).getAttribute("href")).toBe("#soroban-scan-api");
+  for (const text of ["api.sorobanscan.com/prices", "x402-facilitator.sorobanscan.com", "api-testnet.sorobanscan.com/x402/v1"])
     expect(within(products).getByText(text)).toBeTruthy();
   expect(products.textContent).not.toContain("api.sorobanscan.com/x402");
 });
@@ -164,9 +164,27 @@ it("points every in-page link at something on the page", () => {
 
 it("keeps the design's placeholders", () => {
   renderAt("/api/");
-  expect(screen.getByText("[ACCESS MODEL: API key, x402 pay-per-call, or both]")).toBeTruthy();
+  expect(document.body.textContent).not.toContain("[ACCESS MODEL");
   expect(document.body.textContent).toContain("[LEDGER]");
   expect(document.body.textContent).toContain("[TX_HASH]");
+});
+
+// Soroban Scan API is sold only through agentic payments: per request, through x402, no key
+// (akot, 2026-12-01; the routes are soroban-block-explorer task 0682's, on testnet).
+it("offers the Soroban Scan API per request through x402, with no key", () => {
+  renderAt("/api/");
+  const section = document.getElementById("soroban-scan-api")!;
+  expect(within(section).getByText("LIVE ON TESTNET")).toBeTruthy();
+  expect(section.textContent).toContain("No API key, no sign-up: each request is paid in USDC through x402");
+  expect(within(section).getByRole("link", { name: "Agent skill" }).getAttribute("href")).toBe(
+    "https://github.com/rumblefishdev/soroban-block-explorer/tree/develop/skills/sorobanscan-api",
+  );
+  // No row, card or button marks it as not out yet (x402's own Soon points stay).
+  expect(document.querySelectorAll(".soon")).toHaveLength(0);
+  const faq = within(document.getElementById("faq")!);
+  expect(faq.getByText("Do I need a separate key for each API?").closest("details")!.textContent).toContain(
+    "Soroban Scan API takes no key",
+  );
 });
 
 it("says the x402 Facilitator is on testnet today and on mainnet soon", () => {
@@ -197,7 +215,7 @@ it("links out safely and to no host but GitHub", () => {
   renderAt("/api/");
   for (const a of document.querySelectorAll("a")) {
     const href = a.getAttribute("href")!;
-    if (/^(https?:)?\/\//.test(href)) expect(href).toBe("https://github.com/rumblefishdev/stellar-x402");
+    if (/^(https?:)?\/\//.test(href)) expect(href).toMatch(/^https:\/\/github\.com\/rumblefishdev\//);
     if (a.getAttribute("target") === "_blank") expect(a.getAttribute("rel")).toBe("noopener noreferrer");
   }
 });
@@ -209,7 +227,7 @@ it("names the curl preview by its bar", () => {
   const preview = screen.getByRole("region", { name: "soroban-scan-api" });
   expect(preview.tagName).toBe("PRE");
   expect(preview.getAttribute("tabindex")).toBe("0");
-  expect(preview.textContent).toContain("curl api.sorobanscan.com/scan/contracts/");
+  expect(preview.textContent).toContain("curl -i api-testnet.sorobanscan.com/x402/v1/contracts/");
 });
 
 it("has the design's footer", () => {

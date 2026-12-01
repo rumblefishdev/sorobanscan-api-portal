@@ -53,7 +53,7 @@ const PRODUCTS: readonly Product[] = [
       "Live prices for classic assets and Soroban tokens",
       "Price history for charts, backtests and reports",
       "SDEX plus four Soroban AMMs in one feed",
-      "Self-service API key",
+      "Free self-service API key, or pay per request through x402",
     ],
     endpoint: "api.sorobanscan.com/prices",
     links: [{ label: "Explore Prices API", href: PRICES_API_URL, kind: "primary" }],
@@ -92,17 +92,17 @@ const PRODUCTS: readonly Product[] = [
         <path d="M11 8v6" />
       </LineIcon>
     ),
-    live: false,
+    live: true,
     about:
-      "The index behind the Soroban Scan explorer, as an API. Query contracts, transactions and events without running your own indexer.",
+      "The index behind the Soroban Scan explorer, sold per request to agents and scripts: no key, no sign-up, 0.001 USDC a request through x402. Testnet today.",
     points: [
-      "Contracts, code and metadata",
-      "Transactions and contract invocations",
-      "Contract events, filterable by topic",
-      "Same data you see in the explorer",
+      "Transactions, decoded, with their invocation tree",
+      "Contract events, decoded, newest first",
+      "Contract interfaces: functions and their types",
+      { text: "Mainnet data, paid in mainnet USDC", soon: true },
     ],
-    endpoint: "api.sorobanscan.com/scan",
-    links: [{ label: "See what’s coming", href: `#${ANCHORS.sorobanScanApi}`, kind: "soon" }],
+    endpoint: "api-testnet.sorobanscan.com/x402/v1",
+    links: [{ label: "See how to pay", href: `#${ANCHORS.sorobanScanApi}`, kind: "primary" }],
   },
 ];
 
@@ -159,7 +159,7 @@ export function Products() {
         titleId="products-title"
         eyebrow="Products"
         title="Three APIs. One Stellar stack."
-        lead="Each product has its own page, docs and keys. Pick the one you need, or use them together."
+        lead="Each product has its own page and docs. Pick the one you need, or use them together."
       />
       <div className="products">
         {PRODUCTS.map((product) => (
