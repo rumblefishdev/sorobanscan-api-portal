@@ -938,13 +938,6 @@ export const EXAMPLES: Record<ExampleKey, Snippet> = {
   },
 };
 
-/**
- * Every `Snippet` on this page, for the drift test — see the note on `Snippet`.
- *
- * Exported for the spec alone. A new snippet table that is not listed here is
- * a snippet whose two halves nothing compares, so the list is the thing to
- * extend when one is added.
- */
 /* -------------------------------------------------------------------------- */
 /* Pay per request                                                            */
 /* -------------------------------------------------------------------------- */
@@ -1031,6 +1024,13 @@ const PAID_CLIENT_TITLE: Record<PaidClient, string> = {
   node: 'pay.mjs',
 };
 
+/**
+ * Every `Snippet` on this page, for the drift test — see the note on `Snippet`.
+ *
+ * Exported for the spec alone. A new snippet table that is not listed here is
+ * a snippet whose two halves nothing compares, so the list is the thing to
+ * extend when one is added.
+ */
 export const SNIPPET_TABLES: Record<string, Record<string, Snippet>> = {
   FIRST_REQUEST,
   EXAMPLES,
