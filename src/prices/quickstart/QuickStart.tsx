@@ -63,6 +63,7 @@ export const PLACEHOLDER_KEY = 'YOUR_API_KEY';
 
 /** The sections, in page order. Doubles as the left-hand table of contents. */
 const SECTIONS = [
+  { id: 'two-ways', label: 'Two ways in' },
   { id: 'prerequisites', label: 'Prerequisites' },
   { id: 'authentication', label: 'Authentication' },
   { id: 'base-url', label: 'Base URL' },
@@ -73,6 +74,7 @@ const SECTIONS = [
   { id: 'errors', label: 'Error handling' },
   { id: 'rate-limits', label: 'Rate limits' },
   { id: 'sdk', label: 'SDK examples' },
+  { id: 'pay-per-request', label: 'Pay per request' },
   { id: 'next', label: "What's next" },
 ] as const;
 
@@ -943,11 +945,98 @@ export const EXAMPLES: Record<ExampleKey, Snippet> = {
  * a snippet whose two halves nothing compares, so the list is the thing to
  * extend when one is added.
  */
+/* -------------------------------------------------------------------------- */
+/* Pay per request                                                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The keyless twins (stellar-prices-api task 0356): the same host, under
+ * `/x402/v1`, paid per request in USDC through x402. Not in the OpenAPI
+ * document, so not in `DOCUMENTED_PATHS`: a buyer reads the terms from the
+ * `402` and the stellar-x402 catalog. Checked against the live routes on
+ * 2026-12-01 (stellar-prices-api task 0358).
+ */
+const PAID_BASE_URL = BASE_URL.replace(/\/v1$/, '/x402/v1');
+
+const PAID_ROUTES: readonly { method: Method; path: string; usdc: string }[] = [
+  { method: 'GET', path: '/assets/{id}/price', usdc: '0.001' },
+  { method: 'GET', path: '/assets/{id}/ohlcv', usdc: '0.005' },
+  { method: 'POST', path: '/prices/batch', usdc: '0.005' },
+];
+
+const MCP_README_URL =
+  'https://github.com/rumblefishdev/stellar-x402/tree/develop/apps/mcp-local';
+const AGENT_SKILL_URL =
+  'https://github.com/rumblefishdev/stellar-prices-api/tree/master/skills/stellar-prices-api';
+const CIRCLE_FAUCET_URL = 'https://faucet.circle.com';
+
+/** A snippet drawn in the body colour alone: the two halves are one string. */
+const plain = (text: string): Snippet => ({ text, view: <>{text}</> });
+
+const PAID_TERMS: Snippet = {
+  text: `curl -i ${PAID_BASE_URL}/assets/native/price`,
+  view: (
+    <>
+      <Tok c={MUTED}>curl </Tok>
+      <Tok c={STR}>-i </Tok>
+      <Tok c={NUM}>{PAID_BASE_URL}/assets/native/price</Tok>
+    </>
+  ),
+};
+
+const PAID_CLIENT_LANGS = [
+  { key: 'mcp', label: 'AI agent (MCP)' },
+  { key: 'node', label: 'Node script' },
+] as const;
+type PaidClient = (typeof PAID_CLIENT_LANGS)[number]['key'];
+
+const PAID_CLIENT: Record<PaidClient, Snippet> = {
+  mcp: plain(`{
+  "mcpServers": {
+    "stellar-x402": {
+      "command": "node",
+      "args": ["/absolute/path/to/stellar-x402/apps/mcp-local/dist/index.js"],
+      "env": {
+        "STELLAR_X402_DISCOVERY_URL": "https://x402-facilitator.sorobanscan.com",
+        "STELLAR_X402_SECRET_KEY": "S... (a testnet-only key)",
+        "STELLAR_X402_MAX_PER_CALL": "50000",
+        "STELLAR_X402_DAILY_BUDGET": "100000"
+      }
+    }
+  }
+}`),
+  node: plain(`// npm install @x402/fetch@2 @x402/stellar@2   (Node 22.12 or newer)
+// node --env-file=.env pay.mjs ${PAID_BASE_URL}/assets/native/price
+// .env holds STELLAR_SECRET_KEY=S... of a testnet account with testnet USDC
+import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from "@x402/fetch";
+import { createEd25519Signer } from "@x402/stellar";
+import { ExactStellarScheme } from "@x402/stellar/exact/client";
+
+const secret = process.env.STELLAR_SECRET_KEY;
+if (!secret) throw new Error("STELLAR_SECRET_KEY is not set");
+const [url, body] = process.argv.slice(2);
+const signer = createEd25519Signer(secret, "stellar:testnet");
+const pay = wrapFetchWithPaymentFromConfig(fetch, {
+  schemes: [{ network: "stellar:testnet", client: new ExactStellarScheme(signer) }],
+  spendControls: { maxAmountPerPayment: "$0.01" }, // a higher price is refused before signing
+});
+const res = await pay(url, body ? { method: "POST", headers: { "content-type": "application/json" }, body } : {});
+const receipt = res.headers.get("payment-response");
+console.error(\`HTTP \${res.status}\`, receipt ? decodePaymentResponseHeader(receipt) : "(not settled)");
+console.log(await res.text());`),
+};
+
+const PAID_CLIENT_TITLE: Record<PaidClient, string> = {
+  mcp: 'claude_desktop_config.json',
+  node: 'pay.mjs',
+};
+
 export const SNIPPET_TABLES: Record<string, Record<string, Snippet>> = {
   FIRST_REQUEST,
   EXAMPLES,
   SDK,
   RATE_LIMIT: { body: RATE_LIMIT },
+  PAID: { terms: PAID_TERMS, ...PAID_CLIENT },
 };
 
 /**
@@ -963,6 +1052,87 @@ export const DOCUMENTED_PATHS: readonly string[] = [
 /* -------------------------------------------------------------------------- */
 /* Sections                                                                   */
 /* -------------------------------------------------------------------------- */
+
+/** One of the two cards side by side in "Two ways in". */
+function WayCard({
+  title,
+  points,
+  href,
+  cta,
+}: {
+  title: string;
+  points: readonly ReactNode[];
+  href: string;
+  cta: string;
+}) {
+  return (
+    <DocCard title={title}>
+      <Stack spacing={2} sx={{ p: 2 }}>
+        <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
+          {points.map((point, i) => (
+            <Typography
+              key={i}
+              component="li"
+              variant="body1"
+              sx={{ color: color.text.tertiary }}
+            >
+              {point}
+            </Typography>
+          ))}
+        </Stack>
+        <Link
+          href={href}
+          sx={{ color: color.primary[400], fontWeight: 500, alignSelf: 'flex-start' }}
+        >
+          {cta}
+        </Link>
+      </Stack>
+    </DocCard>
+  );
+}
+
+/**
+ * The two ways to call the API (akot, 2026-12-01): the free key this guide
+ * walks through, and the keyless pay-per-request twins at its end.
+ */
+function TwoWays() {
+  return (
+    <DocSection
+      id="two-ways"
+      title="Two ways in"
+      lede="Use a free API key, or let an agent or a script pay for each request in USDC — no key and no account."
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 2,
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+        }}
+      >
+        <WayCard
+          title="Free API key"
+          points={[
+            'Sign in with Discord, then press Get API Key.',
+            '100,000 requests a month, every endpoint and every asset.',
+            'Sent as the x-api-key header from your backend.',
+          ]}
+          href="#prerequisites"
+          cta="Start with the key"
+        />
+        <WayCard
+          title="Pay per request (x402)"
+          points={[
+            'No key, no sign-up: each request is paid in USDC through x402.',
+            'Made for AI agents: 0.001 USDC a price, 0.005 for candles or a batch.',
+            'Testnet preview: paid in testnet USDC, for XLM and USDC only.',
+          ]}
+          href="#pay-per-request"
+          cta="Pay per request"
+        />
+      </Box>
+    </DocSection>
+  );
+}
 
 function Prerequisites() {
   const steps: { title: string; body: ReactNode }[] = [
@@ -996,9 +1166,10 @@ function Prerequisites() {
             sx={{ color: 'inherit', textDecoration: 'underline' }}
           >
             developer portal
-          </Link>{' '}
-          to receive your key instantly. It will be shown on screen and always
-          accessible from your dashboard.
+          </Link>
+          , then press <strong>Get API Key</strong> on its Prices API tab: the
+          key is issued at once, free. It is shown on screen and stays on your
+          dashboard. Signing in alone issues no key.
         </>
       ),
     },
@@ -1645,6 +1816,119 @@ function Sdk() {
   );
 }
 
+/** A name or a value inside body copy, in the code face. */
+function Mono({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      component="code"
+      sx={{ fontFamily: font.mono, fontSize: '0.875em', color: color.text.secondary }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+/** An outside link in the body copy. */
+function Ext({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      sx={{ color: 'inherit', textDecoration: 'underline' }}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function PayPerRequest() {
+  const body = { p: 2, color: color.text.tertiary };
+  return (
+    <DocSection
+      id="pay-per-request"
+      title="Pay per request (x402)"
+      lede={
+        <>
+          Three routes have a keyless twin under <Mono>/x402/v1</Mono>.
+          Without a payment they answer 402 with the price; an x402 client pays
+          it in USDC and gets the same JSON as the keyed route. The
+          stellar-x402 facilitator settles each payment on Stellar and pays the
+          network fee.
+        </>
+      }
+    >
+      <DocCard title="Routes and prices">
+        <Stack spacing={1.5} sx={{ p: 2 }}>
+          {PAID_ROUTES.map(({ method, path, usdc }) => (
+            <Stack key={path} direction="row" alignItems="center" spacing={1.5}>
+              <MethodBadge method={method} />
+              <Box
+                component="code"
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  fontFamily: font.mono,
+                  fontSize: '0.9375rem',
+                  fontWeight: 700,
+                  color: color.text.primary,
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                /x402/v1{path}
+              </Box>
+              <Typography variant="body1" component="span" sx={{ color: color.text.tertiary }}>
+                {usdc} USDC
+              </Typography>
+            </Stack>
+          ))}
+        </Stack>
+      </DocCard>
+      <DocCard title="Testnet preview">
+        <Typography variant="body1" sx={body}>
+          Payments are in testnet USDC today, so the routes sell a sandbox of
+          the mainnet data: the assets <Mono>native</Mono> and USDC (
+          <Mono>{USDC}</Mono>), <Mono>ohlcv</Mono> for{' '}
+          <Mono>1h</Mono> or <Mono>24h</Mono> without{' '}
+          <Mono>start</Mono> or <Mono>end</Mono>, and a batch of
+          at most 5 of them. Anything else answers{' '}
+          <Mono>403 sandbox_scope</Mono>. A payment settles only when the
+          route answers below 400, so a refused request costs nothing. For other
+          assets and longer history, use the free key.
+        </Typography>
+      </DocCard>
+      <DocCard
+        title="See the price"
+        copy={{ text: PAID_TERMS.text, label: 'See the price example' }}
+      >
+        <Code>{PAID_TERMS.view}</Code>
+      </DocCard>
+      <SnippetTabs
+        id="paid-client"
+        options={PAID_CLIENT_LANGS}
+        snippets={PAID_CLIENT}
+        title={(k) => PAID_CLIENT_TITLE[k]}
+      />
+      <DocCard title="Before you pay">
+        <Typography variant="body1" sx={body}>
+          The payer is a Stellar testnet account with a USDC trustline and
+          testnet USDC from <Ext href={CIRCLE_FAUCET_URL}>Circle&apos;s faucet</Ext>.
+          Keep its secret key out of browsers and repositories, and on it only
+          what you are willing to spend. An agent pays with the{' '}
+          <Ext href={MCP_README_URL}>stellar-x402 MCP server</Ext>, which finds
+          the routes in the facilitator&apos;s catalog and holds each payment to
+          a limit per call and per day (it is not on npm yet: build it from
+          the stellar-x402 repository and point <Mono>args</Mono> at its{' '}
+          <Mono>dist/index.js</Mono>); a script pays with the upstream{' '}
+          <Mono>@x402/fetch</Mono>. The{' '}
+          <Ext href={AGENT_SKILL_URL}>Stellar Prices API agent skill</Ext>{' '}
+          teaches an agent both.
+        </Typography>
+      </DocCard>
+    </DocSection>
+  );
+}
+
 function WhatsNext() {
   const cards: {
     icon: string;
@@ -1746,8 +2030,9 @@ export function QuickStart({ rateLimit }: { rateLimit?: number }) {
     <DocPage
       sections={SECTIONS}
       title="Get your first response in under 5 minutes"
-      lede="Follow this guide to authenticate, make your first API call and understand the response. No SDK required — a terminal and an API key are all you need."
+      lede="Follow this guide to authenticate, make your first API call and understand the response. No SDK required — a terminal and a free API key are all you need, or, for an agent, a testnet account that pays per request."
     >
+      <TwoWays />
       <Prerequisites />
       <Authentication />
       <BaseUrl />
@@ -1758,6 +2043,7 @@ export function QuickStart({ rateLimit }: { rateLimit?: number }) {
       <Errors />
       <RateLimits rateLimit={rateLimit} />
       <Sdk />
+      <PayPerRequest />
       <WhatsNext />
     </DocPage>
   );
