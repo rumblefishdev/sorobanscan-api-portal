@@ -64,7 +64,7 @@ const FEATURES: readonly Feature[] = [
   {
     icon: secureAccessIcon,
     title: 'Secure Access',
-    body: 'Every price request requires an API key. Rate limiting and monthly quotas protect the service for all users.',
+    body: 'Every price request carries a free API key or is paid for through x402. Rate limiting and monthly quotas protect the service for all users.',
   },
   {
     icon: developerFriendlyIcon,
