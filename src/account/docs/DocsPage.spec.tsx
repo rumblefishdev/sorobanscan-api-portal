@@ -546,8 +546,9 @@ describe("the Prices quick start", () => {
 
     const rail = within(screen.getByRole("navigation", { name: "On this page" }));
     const entries = rail.getAllByRole("link");
-    // The ten frame sections plus "Example queries" (Prices task 0163).
-    expect(entries).toHaveLength(11);
+    // The ten frame sections plus "Example queries" (Prices task 0163), "Two ways in" and
+    // "Pay per request" (the keyless /x402/v1 twins, stellar-prices-api 0356).
+    expect(entries).toHaveLength(13);
     // Unscrolled, the rail points at the first section rather than at nothing: the frame
     // underlines `Prerequisites` for the same reason.
     expect(entries[0].getAttribute("aria-current")).toBe("location");
