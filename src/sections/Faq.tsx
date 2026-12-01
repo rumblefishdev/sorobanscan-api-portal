@@ -6,7 +6,7 @@ const QUESTIONS = [
   {
     question: "Do I need a separate key for each API?",
     answer:
-      "Yes. Each API has its own key, so you can manage access, limits and usage per product. Each product page explains how to get yours.",
+      "Prices API and the x402 Facilitator each have their own key, so you can manage access, limits and usage per product. Each product page explains how to get yours. Soroban Scan API takes no key: each request is paid through x402, and Prices API requests can be paid that way too.",
   },
   {
     question: "Can I use the APIs together?",
@@ -16,12 +16,12 @@ const QUESTIONS = [
   {
     question: "Mainnet or testnet?",
     answer:
-      "The x402 Facilitator runs on testnet today, where it is free, and on mainnet soon. Network coverage for the other APIs is listed on each product page.",
+      "The x402 Facilitator runs on testnet today, where it is free, and on mainnet soon. Prices API serves mainnet prices with a free key. Paying per request, for Prices API and Soroban Scan API, is in testnet USDC today.",
   },
   {
     question: "Can AI agents use these APIs?",
     answer:
-      "Yes. Agents browse the x402 Bazaar through /discovery/resources and pay per request without accounts. No key is needed to browse. Plain-language search, through /discovery/search or our MCP server, and ranking by successful purchases are coming soon.",
+      "Yes. Agents browse the x402 Bazaar through /discovery/resources and pay per request without accounts: Prices API and Soroban Scan API sell their data this way. No key is needed to browse. Plain-language search, through /discovery/search or our MCP server, and ranking by successful purchases are coming soon.",
   },
 ];
 

@@ -10,7 +10,7 @@ export function Closing() {
       <div className="closing-panel">
         <h2 id="cta-title">Build on Stellar with fewer moving parts</h2>
         <p className="section-lead">
-          Prices, payments and agent discovery are live today. Chain data is next.
+          Prices, payments, agent discovery and chain data are live today.
         </p>
         <div className="btn-row">
           <a className="btn btn-primary" href={PRICES_API_URL}>
@@ -19,8 +19,8 @@ export function Closing() {
           <a className="btn btn-primary" href={X402_URL}>
             x402 Facilitator
           </a>
-          <a className="btn btn-ghost" href={`#${ANCHORS.sorobanScanApi}`}>
-            Soroban Scan API · soon
+          <a className="btn btn-primary" href={`#${ANCHORS.sorobanScanApi}`}>
+            Soroban Scan API
           </a>
         </div>
       </div>

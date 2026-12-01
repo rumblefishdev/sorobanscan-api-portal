@@ -31,7 +31,7 @@ const USE_CASES = [
     need: "I need contract, transaction or event data without running an indexer",
     product: "Soroban Scan API",
     href: `#${ANCHORS.sorobanScanApi}`,
-    live: false,
+    live: true,
   },
 ];
 

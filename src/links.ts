@@ -5,6 +5,9 @@
  */
 export const EXPLORER_URL = "/";
 export const GITHUB_URL = "https://github.com/rumblefishdev/stellar-x402";
+/** The agent skill that buys Soroban Scan API data per request (soroban-block-explorer task 0684). */
+export const SOROBANSCAN_SKILL_URL =
+  "https://github.com/rumblefishdev/soroban-block-explorer/tree/develop/skills/sorobanscan-api";
 
 /**
  * The prefix this bundle is built for, `/api/` unless `VITE_BASE_PATH` says another. The pages

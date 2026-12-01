@@ -1,19 +1,24 @@
-import { ANCHORS, EXPLORER_URL } from "../links";
+import { ANCHORS, EXPLORER_URL, SOROBANSCAN_SKILL_URL } from "../links";
 
+/**
+ * What the API is today (akot, 2026-12-01): sold only through agentic payments, one request at a
+ * time through x402 with no key, on testnet. The three routes are soroban-block-explorer task
+ * 0682's; the design's access-model placeholder is answered by the third point.
+ */
 const POINTS = [
   "Skip running and maintaining your own Soroban indexer",
-  "Decoded contract calls and events, not raw XDR",
-  "Mainnet and testnet from one API",
-  "[ACCESS MODEL: API key, x402 pay-per-call, or both]",
+  "Decoded transactions, contract events and contract interfaces, not raw XDR",
+  "No API key, no sign-up: each request is paid in USDC through x402, made for AI agents",
+  "Testnet preview: testnet data for testnet USDC, 0.001 USDC a request; mainnet next",
 ];
 
 /** A key of the preview's JSON, in the accent. */
 const key = (name: string) => <span className="preview-key">{`"${name}"`}</span>;
 
 /**
- * The design's terminal: a call to the API that isn't out yet and its answer. The `<pre>` scrolls
- * sideways inside itself on a phone, so it takes the keyboard's focus, to be scrolled by keys too,
- * and is a region named by its bar's label, which is what a screen reader says on landing there.
+ * A paid call and its answer, as the live route gives it. The `<pre>` scrolls sideways inside
+ * itself on a phone, so it takes the keyboard's focus, to be scrolled by keys too, and is a region
+ * named by its bar's label, which is what a screen reader says on landing there.
  */
 function Preview() {
   return (
@@ -22,33 +27,33 @@ function Preview() {
         <span id="ssa-preview-name" className="preview-name">
           soroban-scan-api
         </span>
-        <span className="preview-note">Preview · subject to change</span>
+        <span className="preview-note">Testnet · 0.001 USDC a request</span>
       </div>
       <pre tabIndex={0} role="region" aria-labelledby="ssa-preview-name">
         <span className="preview-prompt">$</span>
-        {" curl api.sorobanscan.com/scan/contracts/C…/events\n\n"}
-        <span className="preview-ok"># 200 OK</span>
+        {" curl -i api-testnet.sorobanscan.com/x402/v1/contracts/C…/events\n\n"}
+        <span className="preview-prompt"># 402 Payment Required: 0.001 USDC</span>
+        {"\n"}
+        <span className="preview-ok"># paid through x402: 200 OK</span>
         {"\n{\n  "}
-        {key("contract")}
-        {': "C…TOKEN",\n  '}
-        {key("events")}
+        {key("data")}
         {": [\n    {\n      "}
-        {key("topic")}
-        {': ["transfer", "G…FROM", "G…TO"],\n      '}
-        {key("value")}
-        {': "1000000",\n      '}
-        {key("ledger")}
+        {key("transaction_hash")}
+        {': "[TX_HASH]",\n      '}
+        {key("ledger_sequence")}
         {": [LEDGER],\n      "}
-        {key("tx")}
-        {': "[TX_HASH]"\n    }\n  ]\n}'}
+        {key("topics")}
+        {': [{"type": "sym", "value": "transfer"}, …],\n      '}
+        {key("data")}
+        {': {"type": "i128", "value": "10000"}\n    }\n  ]\n}'}
       </pre>
     </div>
   );
 }
 
 /**
- * The third product, not out yet. Its head has a pill beside the eyebrow, which `SectionHead`
- * doesn't, so the head is written here with the same classes.
+ * The third product. Its head has a pill beside the eyebrow, which `SectionHead` doesn't, so the
+ * head is written here with the same classes.
  */
 export function SorobanScanApi() {
   return (
@@ -57,12 +62,13 @@ export function SorobanScanApi() {
         <div className="section-head ssa-head">
           <div className="ssa-tag">
             <p className="eyebrow">Soroban Scan API</p>
-            <span className="pill pill-lg pill-soon">COMING SOON</span>
+            <span className="pill pill-lg pill-live">LIVE ON TESTNET</span>
           </div>
           <h2 id="ssa-title">The explorer’s index, as an API</h2>
           <p className="section-lead">
-            Soroban Scan already indexes every contract, invocation and event on Stellar. Next, we
-            are opening that index to developers and agents.
+            Soroban Scan indexes every contract, invocation and event on Stellar. Agents and scripts
+            buy that index one request at a time: a transaction, a contract’s events or its
+            interface, paid in USDC through x402.
           </p>
         </div>
         <ul className="ssa-points">
@@ -74,7 +80,10 @@ export function SorobanScanApi() {
           ))}
         </ul>
         <div className="btn-row">
-          <a className="btn btn-primary" href={EXPLORER_URL}>
+          <a className="btn btn-primary" href={SOROBANSCAN_SKILL_URL}>
+            Agent skill
+          </a>
+          <a className="btn btn-ghost" href={EXPLORER_URL}>
             Open the explorer
           </a>
         </div>

@@ -642,7 +642,7 @@ code {
   color: var(--body);
 }
 
-/* Soroban Scan API: what it will be beside a preview of a call, side by side when there is room */
+/* Soroban Scan API: what it is beside a paid call, side by side when there is room */
 .ssa {
   flex-direction: row;
   flex-wrap: wrap;
@@ -685,12 +685,13 @@ code {
 .ssa-copy .btn-row {
   padding-top: 0;
 }
-/* The preview: dashed in the accent, as what is not out yet; its `<pre>` scrolls inside itself. */
+/* The preview of a live call: a solid line, as the live products have; its `<pre>` scrolls
+   inside itself. (It was dashed in the accent while the API was not out yet.) */
 .preview {
   flex: 1 1 440px;
   min-width: 0;
   background: var(--inset);
-  border: 1px dashed var(--accent-dash);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   overflow: hidden;
 }
