@@ -161,6 +161,20 @@ describe.each(["/api/", "/api/next/"])("the page in a bundle built for %s", (bas
     );
     expect(footer.getByRole("link", { name: "All APIs" }).getAttribute("href")).toBe(base);
   });
+
+  it("sends each API that sells per request to the page that shows how to pay it", async () => {
+    await renderFor();
+    const sellers = within(screen.getByRole("region", { name: "Already selling per request" }));
+    const cards = sellers.getAllByRole("link");
+    expect(cards.map((card) => card.querySelector("h3")?.textContent)).toEqual([
+      "Prices API",
+      "Soroban Scan API",
+    ]);
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual([
+      `${base}quick-start/prices`,
+      `${base}#soroban-scan-api`,
+    ]);
+  });
 });
 
 // Facts on production, 2026-11-23: the facilitator is x402-facilitator.sorobanscan.com, it lists
