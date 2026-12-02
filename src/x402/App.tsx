@@ -7,6 +7,7 @@ import { GetKey } from "./sections/GetKey";
 import { Hero } from "./sections/Hero";
 import { HowItWorks } from "./sections/HowItWorks";
 import { Quickstart } from "./sections/Quickstart";
+import { Sellers } from "./sections/Sellers";
 import { UseCases } from "./sections/UseCases";
 import { Why } from "./sections/Why";
 
@@ -25,6 +26,7 @@ export function App() {
         <HowItWorks />
         <Why />
         <UseCases />
+        <Sellers />
         <Quickstart />
         <Endpoints />
         <GetKey />
