@@ -120,10 +120,16 @@ const snippet = (...lines: string[]): Snippet => {
 };
 const json = (value: unknown): Snippet => snippet(JSON.stringify(value, null, 2));
 
-/** `GET /supported` on production, 2026-11-19. */
+/** `GET /supported` on production, 2026-12-17. */
 const SUPPORTED_REQUEST = snippet(`curl "${BASE_URL}/supported"`);
 const SUPPORTED_RESPONSE = json({
   kinds: [
+    {
+      x402Version: 2,
+      scheme: "exact",
+      network: "stellar:pubnet",
+      extra: { areFeesSponsored: true },
+    },
     {
       x402Version: 2,
       scheme: "exact",
@@ -132,7 +138,10 @@ const SUPPORTED_RESPONSE = json({
     },
   ],
   extensions: ["bazaar"],
-  signers: { "stellar:*": ["GAVE5V5IOMNNBOZXGZSQOP447L2QLCG6ELIIPO6CFJLGZVY4YIK3KKRP"] },
+  signers: {
+    "stellar:pubnet": ["GDEBVX3RMCI7FIYNJWICZOUIMGUWX5D2OHWVEFZBUB6PWYNX7H3D3ICK"],
+    "stellar:testnet": ["GDV2PC2U7QGHWHOFNA34XRGIINFTZDPMJSJOTVNQ72UIBL6IY2KESBWP"],
+  },
 });
 
 /** The packages `examples/http-api` of stellar-x402 depends on for its seller. */
