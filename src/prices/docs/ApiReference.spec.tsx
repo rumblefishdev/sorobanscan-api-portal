@@ -24,7 +24,7 @@ function stubSpec(response: Partial<Response> & { json?: () => unknown } = {}) {
   const fetchMock = vi.fn().mockResolvedValue({
     ok: true,
     status: 200,
-    json: async () => FIXTURE,
+    text: async () => JSON.stringify(FIXTURE),
     ...response,
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -233,7 +233,7 @@ describe('ApiReference', () => {
     fetchMock.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => FIXTURE,
+      text: async () => JSON.stringify(FIXTURE),
     });
     fireEvent.click(screen.getByRole('button', { name: /try again/i }));
     await waitFor(() =>
@@ -244,7 +244,7 @@ describe('ApiReference', () => {
   });
 
   it('treats a non-document answer as a failure, not as an empty reference', async () => {
-    stubSpec({ json: async () => ({ enabled: true }) });
+    stubSpec({ text: async () => JSON.stringify({ enabled: true }) });
     render(<ApiReference />);
 
     expect(await screen.findByRole('alert')).toHaveProperty(

@@ -12,7 +12,7 @@ The pieces:
 | Piece | Where | Made by |
 | --- | --- | --- |
 | The backend: the Lambda `sorobanscan-hub-production-backend` with a function URL, its log group, two generated secrets, the SSM parameter with the URL's host, two alarms | the stack `SorobanscanHub-production-Backend` (`infra/`) | `pnpm infra:deploy` |
-| The pages: `index.html`, `assets/`, the two OpenAPI documents | the bucket `production-soroban-explorer-api-spa`, under `api/` | `pnpm upload` |
+| The pages: `index.html`, `assets/`, Prices' OpenAPI document | the bucket `production-soroban-explorer-api-spa`, under `api/` | `pnpm upload` |
 | The routing: `/api/hub/*` to the Lambda, the rest of `/api/` to the bucket | the explorer's CloudFront distribution (`soroban-block-explorer`, `infra/envs/production.json`, setting `apiHub`) | a release of the explorer's stack `Explorer-production-Delivery` |
 
 The secrets, all in Secrets Manager, `eu-central-1`, under `sorobanscan-hub/production/`:
@@ -274,7 +274,6 @@ curl -sI https://sorobanscan.com/api/dashboard | head -n 1        # 200: the pag
 curl -sI https://sorobanscan.com/api/privacy-policy | head -n 1   # 200
 curl -sI https://sorobanscan.com/api/prices-api/ | grep -i -e '^HTTP' -e '^x-robots-tag'  # 200, x-robots-tag: noindex
 curl -sI https://sorobanscan.com/api/prices-api/login | head -n 1 # 200: the page sends the browser to the hub's /api/login
-curl -sI https://sorobanscan.com/api/docs/x402/openapi.json | head -n 1   # 200
 curl -sI https://sorobanscan.com/api/prices-api/openapi.json | head -n 1  # 200
 curl -sI "https://sorobanscan.com$(curl -s https://sorobanscan.com/api/ | grep -o '/api/assets/[^"]*' | head -n 1)" | grep -i -e '^HTTP' -e '^cache-control'  # 200, long cache
 ```

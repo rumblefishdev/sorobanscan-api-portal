@@ -53,18 +53,18 @@ const unanswered = (init?: RequestInit) =>
   });
 
 /**
- * x402's OpenAPI document as the page ships it: the file itself, so a reference that renders in
- * these tests is the one a reader gets.
+ * x402's OpenAPI document, which the page reads from the facilitator: here a copy of
+ * `apps/facilitator/openapi.json` in `rumblefishdev/stellar-x402`, for these tests alone.
  */
-const X402_DOCUMENT_URL = "/api/docs/x402/openapi.json";
+const X402_DOCUMENT_URL = "https://x402-facilitator.sorobanscan.com/openapi.json";
 const X402_DOCUMENT = JSON.parse(
   // From the repo's root, where Vitest runs, as the Prices specs read their files.
-  readFileSync(join(process.cwd(), "public/docs/x402/openapi.json"), "utf8"),
+  readFileSync(join(process.cwd(), "src/account/docs/x402-openapi.fixture.json"), "utf8"),
 ) as { paths: Record<string, Record<string, unknown>> };
 
 /**
  * The backends these pages reach: the hub's `/me` answered by `me` and its sign-out by `logout`,
- * Prices' OpenAPI document where its API serves it, and x402's from the bundle. Anything else is
+ * Prices' OpenAPI document where its API serves it, and x402's where the facilitator serves it. Anything else is
  * a request the pages shouldn't make.
  */
 function stubBackend(
@@ -595,7 +595,7 @@ describe("the x402 quick start", () => {
   // The guide names the facilitator's paths in prose and in snippets; the reference beside it is
   // drawn from the document. A path in one and not the other is a page that contradicts its
   // neighbour.
-  it("names no path the OpenAPI document in this bundle doesn't have", () => {
+  it("names no path the OpenAPI document doesn't have", () => {
     expect(DOCUMENTED_PATHS.length).toBeGreaterThan(0);
     for (const path of DOCUMENTED_PATHS) {
       expect(Object.keys(X402_DOCUMENT.paths), path).toContain(path);
@@ -641,7 +641,7 @@ describe("the Prices reference", () => {
 });
 
 describe("the x402 reference", () => {
-  it("renders x402's document from the bundle, every operation of it", async () => {
+  it("renders the document x402's facilitator serves, every operation of it", async () => {
     withX402();
     const fetchMock = stubBackend(() => answer(200, SIGNED_OUT));
     renderAt("/api/docs/x402");
@@ -650,6 +650,7 @@ describe("the x402 reference", () => {
       /POST \/verify/,
       /POST \/settle/,
       /GET \/discovery\/resources/,
+      /GET \/discovery\/search/,
       /GET \/supported/,
       /GET \/health/,
     ]) {
@@ -659,7 +660,7 @@ describe("the x402 reference", () => {
     expect(asked(fetchMock, OPENAPI_JSON)).toBe(0);
     // Every operation the document has is on the page, and no other.
     const operations = Object.values(X402_DOCUMENT.paths).flatMap((item) => Object.keys(item));
-    expect(operations).toHaveLength(5);
+    expect(operations).toHaveLength(6);
     expect(screen.getByText("https://x402-facilitator.sorobanscan.com")).toBeTruthy();
     // None of Prices' document.
     expect(screen.queryByRole("button", { name: /GET \/v1\/assets/ })).toBeNull();
@@ -676,18 +677,17 @@ describe("the x402 reference", () => {
     expect(screen.queryByLabelText(/requires an api key/i)).toBeNull();
   });
 
-  it("offers the same document as a file, and doesn't say the API serves it", async () => {
+  it("offers the bytes it fetched as a file, and says the API serves them", async () => {
     withX402();
     stubBackend(() => answer(200, SIGNED_OUT));
     renderAt("/api/docs/x402");
     const file = await screen.findByRole("link", { name: "OpenAPI JSON" });
-    // The address the page itself reads: same-origin, so a browser honours `download`.
-    expect(file.getAttribute("href")).toBe(X402_DOCUMENT_URL);
+    // No copy in the bundle: a `data:` address of the bytes the page read, which a browser saves.
+    const href = file.getAttribute("href") ?? "";
+    expect(href.startsWith("data:application/json;charset=utf-8,")).toBe(true);
+    expect(JSON.parse(decodeURIComponent(href.slice(href.indexOf(",") + 1)))).toEqual(X402_DOCUMENT);
     expect(file.getAttribute("download")).toBe("x402-facilitator-openapi.json");
-    // The facilitator doesn't serve its document yet: the page renders a copy and must not
-    // claim otherwise.
-    expect(screen.queryByText(/read from the document the API serves/)).toBeNull();
-    expect(screen.getByText(/Every endpoint, parameter and response of the API\./)).toBeTruthy();
+    expect(screen.getByText(/read from the document the API serves/)).toBeTruthy();
   });
 
   it("loads the other API's document when its tab is pressed, and keeps none of the first's", async () => {
