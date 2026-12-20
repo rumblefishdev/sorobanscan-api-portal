@@ -1166,8 +1166,9 @@ export type ApiDocument = {
   /** What the page fetches and renders. */
   url: string;
   /**
-   * The same document as a file to save: a same-origin address, since a
-   * browser honours `download` on no other, and the name it is saved under.
+   * The document as a file to save: a same-origin address, since a browser
+   * honours `download` on no other, and the name it is saved under. It dates
+   * from the last upload of the hub, so `url` can be newer.
    */
   download: string;
   filename: string;
@@ -1225,10 +1226,9 @@ function Reference({
           {ledeOf(source)} The raw{' '}
           {/* Saves a file, and the two attributes that make it do so are a
               pair: `download` names the file, and the href must be the
-              same-origin copy in this bundle for a browser to honour it at
-              all (see `OPENAPI_JSON_DOWNLOAD`). What the page FETCHES above
-              is still the live `OPENAPI_JSON` — this link is the only place
-              the bundled snapshot is used. */}
+              same-origin copy for a browser to honour it at all (see
+              `OPENAPI_JSON_DOWNLOAD`). What the page FETCHES above is still
+              `source.url` — this link is the only place the copy is used. */}
           <Link
             href={source.download}
             download={source.filename}
@@ -1236,8 +1236,11 @@ function Reference({
           >
             OpenAPI JSON
           </Link>{' '}
-          is the same {source.served ? 'bytes' : 'document'}, for generators
-          and other tooling.
+          is{' '}
+          {source.served
+            ? 'the same bytes'
+            : 'a copy of the document, saved when this site was last updated'}
+          , for generators and other tooling.
         </>
       }
     >

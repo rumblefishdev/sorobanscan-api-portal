@@ -418,8 +418,8 @@ here because 27, 28 and 30 replace what is written above.
     `/api/docs/<api>`, a tab per API, open to everybody and with no `noindex`. This replaces
     `/api/prices-api/docs` and `/api/prices-api/quick-start` in "The Prices portal moves in": those
     two now send the browser to the Prices tab's address, keeping its `#part`. x402's two pages
-    are behind `VITE_PRODUCTS`, as its tab is (decision 22); its reference renders a copy of
-    stellar-x402's `apps/facilitator/openapi.json`.
+    are behind `VITE_PRODUCTS`, as its tab is (decision 22); its reference renders
+    stellar-x402's `apps/facilitator/openapi.json`, read from GitHub.
 28. **The hub's top bar says "Log in" to everybody**, and gains "Quick start" and "Docs". This
     replaces "'Dashboard' while signed in" in "The page": the sign-in page sends whoever is signed
     in on to the dashboard, so the landing page asks the backend nothing.

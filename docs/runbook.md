@@ -180,7 +180,8 @@ AWS_PROFILE=stellar corepack pnpm run upload
 
 `scripts/upload-bundle.sh` builds with `VITE_PRODUCTS=prices,x402` and
 `VITE_PORTAL_API_ORIGIN=https://prices-api.sorobanscan.com`, stops if `dist/index.html` is missing,
-and copies `dist/` to `s3://production-soroban-explorer-api-spa/api/` with two `aws s3 sync` calls
+downloads x402's OpenAPI document from GitHub into `dist/docs/x402/openapi.json`, stops if GitHub
+doesn't answer (with `--dryrun` too), and copies `dist/` to `s3://production-soroban-explorer-api-spa/api/` with two `aws s3 sync` calls
 and no `--delete`:
 `assets/` with `Cache-Control: public, max-age=31536000, immutable`, the rest with
 `public, max-age=0, must-revalidate`. The old Prices portal's `api/prices-api/index.html` and its

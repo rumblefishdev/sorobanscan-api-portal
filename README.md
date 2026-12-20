@@ -39,7 +39,7 @@ pnpm dev        # the hub at /api/, the Prices portal at /api/prices-api/, the x
                 # /api/x402-facilitator/, the backend at /api/hub/
 pnpm test       # the page's and the backend's tests, and builds that check the page's files
 pnpm typecheck  # the hub, the Prices portal with its own options, then the backend
-VITE_PRODUCTS=prices,x402 pnpm build   # the bundle in dist/, as production's has it
+VITE_PRODUCTS=prices,x402 pnpm build   # the bundle in dist/, as production's has it but for x402's OpenAPI file
 pnpm preview    # dist/ served locally, under the same prefix, with dev's proxy and backend
 ```
 
@@ -416,7 +416,7 @@ which renders the document Prices' API serves. x402's quick start is
 `rumblefishdev/stellar-x402`. x402's reference renders `apps/facilitator/openapi.json` of that repo,
 read from GitHub on its branch `deploy/production`, so it changes when the facilitator is promoted
 and needs no upload here. The file to save, `/api/docs/x402/openapi.json`, is a copy that
-`scripts/upload-bundle.sh` downloads at each upload; `pnpm dev` has none. Both x402 pages are behind
+`scripts/upload-bundle.sh` downloads at each upload; `pnpm dev` and `pnpm preview` have none. Both x402 pages are behind
 `VITE_PRODUCTS`, as its dashboard tab is.
 
 The pages are drawn in the browser, so a reader that runs no scripts (most agents, some crawlers)

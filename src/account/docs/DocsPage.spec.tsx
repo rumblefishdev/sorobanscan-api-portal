@@ -686,6 +686,10 @@ describe("the x402 reference", () => {
     // Same-origin, unlike the address the page reads, so a browser honours `download`.
     expect(file.getAttribute("href")).toBe("/api/docs/x402/openapi.json");
     expect(file.getAttribute("download")).toBe("x402-facilitator-openapi.json");
+    // The upload script downloads that file from the address the page reads.
+    expect(readFileSync(join(process.cwd(), "scripts/upload-bundle.sh"), "utf8")).toContain(
+      X402_DOCUMENT_URL,
+    );
     // The facilitator doesn't serve its document: the page must not claim otherwise.
     expect(screen.queryByText(/read from the document the API serves/)).toBeNull();
     expect(screen.getByText(/Every endpoint, parameter and response of the API\./)).toBeTruthy();
