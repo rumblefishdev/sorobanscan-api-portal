@@ -54,12 +54,12 @@ const DESCRIPTION: Record<DocsKind, Record<Product, string>> = {
 };
 
 /**
- * x402's OpenAPI document: a copy of `apps/facilitator/openapi.json` in
- * `rumblefishdev/stellar-x402`, in this bundle at `public/docs/x402/openapi.json`. The facilitator
- * doesn't serve the document itself yet, so the page renders the copy and says so (`served`).
+ * x402's OpenAPI document. The facilitator doesn't serve it (`served`): it is a file in
+ * `rumblefishdev/stellar-x402`, and the page reads it from the branch that is on production. The
+ * file to save has to be same-origin, so `scripts/upload-bundle.sh` puts a copy beside the bundle.
  */
 const X402_DOCUMENT: ApiDocument = {
-  url: `${import.meta.env.BASE_URL}docs/x402/openapi.json`,
+  url: "https://raw.githubusercontent.com/rumblefishdev/stellar-x402/deploy/production/apps/facilitator/openapi.json",
   download: `${import.meta.env.BASE_URL}docs/x402/openapi.json`,
   filename: "x402-facilitator-openapi.json",
   served: false,

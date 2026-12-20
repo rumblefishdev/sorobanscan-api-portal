@@ -29,6 +29,11 @@ if [ ! -f dist/index.html ]; then
   exit 1
 fi
 
+# x402's OpenAPI document as a file to save: what is on production when this runs.
+mkdir -p dist/docs/x402
+curl --fail --silent --show-error --output dist/docs/x402/openapi.json \
+  https://raw.githubusercontent.com/rumblefishdev/stellar-x402/deploy/production/apps/facilitator/openapi.json
+
 # Hashed files, safe to cache for good.
 aws s3 sync dist/assets/ "${BUCKET}assets/" ${dryrun[@]+"${dryrun[@]}"} --cache-control "$IMMUTABLE"
 # Everything else (index.html, the OpenAPI documents, the favicons), checked on every load.

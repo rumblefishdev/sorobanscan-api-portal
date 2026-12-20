@@ -1172,8 +1172,8 @@ export type ApiDocument = {
   download: string;
   filename: string;
   /**
-   * Whether `url` is the deployed API's own answer, as Prices' is, or a copy
-   * of the document that ships with this page.
+   * Whether `url` is the deployed API's own answer, as Prices' is, or a file
+   * in the API's repository.
    */
   served: boolean;
 };

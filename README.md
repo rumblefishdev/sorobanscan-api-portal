@@ -413,10 +413,10 @@ the redirect would be sent round a loop.
 The Prices tab shows the Prices portal's quick start (`src/prices/quickstart/`) and its reference,
 which renders the document Prices' API serves. x402's quick start is
 `src/account/docs/X402QuickStart.tsx`, written from the facilitator's README and example seller in
-`rumblefishdev/stellar-x402`. x402's reference renders `public/docs/x402/openapi.json`, served at
-`/api/docs/x402/openapi.json`: a copy of `apps/facilitator/openapi.json` in that repo, to be
-copied again whenever that file changes. The facilitator doesn't serve the document itself yet;
-once it does, the page should read it from there, as Prices' does. Both x402 pages are behind
+`rumblefishdev/stellar-x402`. x402's reference renders `apps/facilitator/openapi.json` of that repo,
+read from GitHub on its branch `deploy/production`, so it changes when the facilitator is promoted
+and needs no upload here. The file to save, `/api/docs/x402/openapi.json`, is a copy that
+`scripts/upload-bundle.sh` downloads at each upload; `pnpm dev` has none. Both x402 pages are behind
 `VITE_PRODUCTS`, as its dashboard tab is.
 
 The pages are drawn in the browser, so a reader that runs no scripts (most agents, some crawlers)
