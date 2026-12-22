@@ -173,6 +173,13 @@ group, `/aws/chatbot/x402-production-alarms` in `us-east-1`, whether Slack refus
 
 ### 3. The bundle
 
+x402's reference reads `https://x402-facilitator.sorobanscan.com/openapi.json`. Upload only once
+that address answers `200`; until then the page shows an error in place of the reference:
+
+```sh
+curl -sD - -o /dev/null https://x402-facilitator.sorobanscan.com/openapi.json | grep -i -e '^HTTP' -e '^access-control-allow-origin'  # 200, *
+```
+
 ```sh
 AWS_PROFILE=stellar corepack pnpm run upload --dryrun
 AWS_PROFILE=stellar corepack pnpm run upload
