@@ -331,6 +331,7 @@ Old addresses:
 
 ```sh
 curl -sI https://sorobanscan.com/api/openapi.json | grep -i -e '^HTTP' -e '^location'              # 301, Location: /api/prices-api/openapi.json
+curl -sI https://sorobanscan.com/api/docs/x402/openapi.json | grep -i -e '^HTTP' -e '^location'    # 301, Location: https://x402-facilitator.sorobanscan.com/openapi.json
 curl -sI https://sorobanscan.com/prices-api/foo | grep -i -e '^HTTP' -e '^location'                # 301, Location: /api/prices-api/foo
 curl -sI https://sorobanscan.com/pricing-api/foo | grep -i -e '^HTTP' -e '^location'               # 301, Location: /api/prices-api/foo
 curl -sI 'https://sorobanscan.com/api/nothing?x=1' | grep -i -e '^HTTP' -e '^location'             # 302, Location: /api/ (no query)
