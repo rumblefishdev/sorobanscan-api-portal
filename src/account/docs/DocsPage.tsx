@@ -60,7 +60,6 @@ const DESCRIPTION: Record<DocsKind, Record<Product, string>> = {
 const X402_DOCUMENT: ApiDocument = {
   url: "https://x402-facilitator.sorobanscan.com/openapi.json",
   filename: "x402-facilitator-openapi.json",
-  served: true,
 };
 
 // Chunks of their own, as in the Prices portal: a visitor who never opens a reference, or x402's

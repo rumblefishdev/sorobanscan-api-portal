@@ -1173,25 +1173,17 @@ export type ApiDocument = {
    */
   download?: string;
   filename: string;
-  /**
-   * Whether `url` is the deployed API's own answer, as Prices' is, or a copy
-   * of the document that ships with this page.
-   */
-  served: boolean;
 };
 
 const PRICES_DOCUMENT: ApiDocument = {
   url: OPENAPI_JSON,
   download: OPENAPI_JSON_DOWNLOAD,
   filename: OPENAPI_JSON_FILENAME,
-  served: true,
 };
 
 /** The page's standfirst, before the link to the raw document. */
-const ledeOf = (source: ApiDocument) =>
-  source.served
-    ? 'Every endpoint, parameter and response, read from the document the API serves.'
-    : 'Every endpoint, parameter and response of the API.';
+const LEDE =
+  'Every endpoint, parameter and response, read from the document the API serves.';
 
 function Reference({
   doc,
@@ -1226,7 +1218,7 @@ function Reference({
       title="API reference"
       lede={
         <>
-          {ledeOf(source)} The raw{' '}
+          {LEDE} The raw{' '}
           {/* Saves a file, and the two attributes that make it do so are a
               pair: `download` names the file, and the href must be the
               same-origin copy in this bundle for a browser to honour it at
@@ -1245,7 +1237,7 @@ function Reference({
           >
             OpenAPI JSON
           </Link>{' '}
-          is the same {source.served ? 'bytes' : 'document'}, for generators
+          is the same bytes, for generators
           and other tooling.
         </>
       }
@@ -1335,7 +1327,7 @@ function Placeholder({
   source: ApiDocument;
 }) {
   return (
-    <DocPage sections={[]} title="API reference" lede={ledeOf(source)}>
+    <DocPage sections={[]} title="API reference" lede={LEDE}>
       {loaded.state === 'loading' ? (
         <Stack
           direction="row"
