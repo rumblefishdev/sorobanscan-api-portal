@@ -8,9 +8,9 @@ So that the portal can show your key again, We also keep a copy of the key, stor
 
 When the portal asks the x402 Facilitator about your key, or to issue, show or revoke it, it sends your Discord account ID and your Discord username. The x402 Facilitator uses the ID to find your key and does not store or log the username.
 
-When you use the key on Stellar Mainnet (`stellar:pubnet`), the x402 Facilitator checks it against the registry, counts your requests against its rate limits under your Discord account ID, and logs each request it verifies or settles with your Discord account ID.
+When you use the key, on Stellar Testnet (`stellar:testnet`) or Mainnet (`stellar:pubnet`), the x402 Facilitator checks it against the registry, counts your requests against its rate limits under your Discord account ID, and logs each request it verifies or settles with your Discord account ID.
 
-Each account has a plan, the free one unless We change it, which sets the limits on what its key may settle on Stellar Mainnet. The x402 Facilitator counts the payments it sends to the network with your key on Stellar Mainnet, including any that fail, and the network fees it pays for them, under your Discord account ID, to apply your plan's limits and to show you your use in the portal. It keeps them for about two months. If your plan is changed, We keep a record of it in the registry: the plan, when it was set, by whom, and a note.
+Each account has a plan, the free one unless We change it, which sets the limits on what its key may settle on each network. The x402 Facilitator counts the payments it sends to each network with your key, including any that fail, and the network fees it pays for them, under your Discord account ID, to apply your plan's limits and to show you your use in the portal. It keeps them for about two months. If your plan is changed, We keep a record of it in the registry: the plan, when it was set, by whom, and a note.
 
 The portal's servers log your sign-ins and the issuing, showing and revocation of your key with your Discord account ID. The servers that manage x402 keys log the same events with a short identifier of the key, without your Discord account ID.
 

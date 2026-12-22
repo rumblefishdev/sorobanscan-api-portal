@@ -261,14 +261,15 @@ describe("what the page claims", () => {
     expect(stat("Testnet")?.querySelector(".figure")?.textContent).toBe("$0");
   });
 
-  it("shows code that works on testnet today, against the facilitator's own host, with no key", () => {
+  it("shows code that works on testnet today, against the facilitator's own host, with the key", () => {
     at();
     const quickstart = document.getElementById("quickstart")!;
     const code = [...quickstart.querySelectorAll("pre")].map((pre) => pre.textContent).join("\n");
     expect(code).toContain('url: "https://x402-facilitator.sorobanscan.com"');
     expect(code).toContain('.register("stellar:testnet"');
     expect(code).not.toContain("stellar:pubnet");
-    expect(code).not.toMatch(/Authorization|API_KEY|createAuthHeaders/);
+    expect(code).toContain("Authorization: `Bearer ${process.env.X402_API_KEY}`");
+    expect(code).toContain("createAuthHeaders");
     const example = document.getElementById("endpoints")!.querySelector("pre")!.textContent;
     expect(example).toContain('"network": "stellar:testnet"');
   });
@@ -279,7 +280,7 @@ describe("what the page claims", () => {
       screen.getByText(question).closest("details")!.querySelector("p")!.textContent;
     expect(answer("Mainnet or testnet?")).toMatch(/^Testnet today, mainnet soon, on the same host\./);
     expect(answer("How do I get an API key?")).toContain(
-      "It is for mainnet, which opens soon; testnet needs no key.",
+      "It works on testnet today, and on mainnet once it opens.",
     );
     expect(answer("How is the ranking decided?")).toMatch(/^Ranking is coming soon\./);
     expect(answer("What does it cost on mainnet?")).toMatch(/^Mainnet pricing is coming soon\./);

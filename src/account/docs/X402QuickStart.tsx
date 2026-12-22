@@ -163,7 +163,11 @@ const SELLER = snippet(
   "// The Stellar account that is paid.",
   "const payTo = process.env.SELLER_ADDRESS;",
   "",
-  `const facilitator = new HTTPFacilitatorClient({ url: "${BASE_URL}" });`,
+  "const headers = { Authorization: `Bearer ${process.env.X402_FACILITATOR_API_KEY}` };",
+  "const facilitator = new HTTPFacilitatorClient({",
+  `  url: "${BASE_URL}",`,
+  "  createAuthHeaders: async () => ({ verify: headers, settle: headers, supported: headers }),",
+  "});",
   "const resourceServer = new x402ResourceServer(facilitator)",
   '  .register("stellar:testnet", new ExactStellarScheme())',
   "  .registerExtension(bazaarResourceServerExtension);",
@@ -190,15 +194,6 @@ const SELLER = snippet(
   "  res.json({ city: req.query.city, tempC: 14 });",
   "});",
   "app.listen(4021);",
-);
-
-/** The facilitator README's "API keys on pubnet" snippet, which its own test runs. */
-const SELLER_KEY = snippet(
-  "const headers = { Authorization: `Bearer ${process.env.X402_FACILITATOR_API_KEY}` };",
-  "const facilitator = new HTTPFacilitatorClient({",
-  `  url: "${BASE_URL}",`,
-  "  createAuthHeaders: async () => ({ verify: headers, settle: headers, supported: headers }),",
-  "});",
 );
 
 /** `examples/http-api`'s own first check. */
@@ -315,7 +310,6 @@ export const SNIPPETS: Record<string, Snippet> = {
   SUPPORTED_REQUEST,
   INSTALL,
   SELLER,
-  SELLER_KEY,
   UNPAID,
   "VERIFY.curl": VERIFY.curl,
   "VERIFY.js": VERIFY.js,
@@ -510,11 +504,11 @@ function Prerequisites() {
             ),
           },
           {
-            title: "An API key, for stellar:pubnet only",
+            title: "An API key",
             body: (
               <>
-                A request for <C>stellar:pubnet</C> must carry a key; a request for testnet needs
-                none.{" "}
+                A payment on <C>stellar:testnet</C> or <C>stellar:pubnet</C> needs one. A key from
+                the dashboard works on testnet today, and on pubnet once mainnet opens.{" "}
                 <Link component={RouterLink} to={SIGN_IN} sx={underlined}>
                   Sign in
                 </Link>{" "}
@@ -561,9 +555,9 @@ function Authentication() {
     <DocSection
       id="authentication"
       title="Authentication"
-      lede="Only /verify and /settle take a key, and only for stellar:pubnet. A request for any other network needs none, and its Authorization header is not read. /supported, /discovery/resources and /health never take one."
+      lede="Only /verify and /settle take a key, and they need one on stellar:testnet and on stellar:pubnet. /supported, /discovery/resources and /health never take one."
     >
-      <DocCard title="Required header, for stellar:pubnet">
+      <DocCard title="Required header">
         <Stack spacing={2} sx={{ p: 2 }}>
           <ValueStrip label="Header" value={header} copyLabel="header" />
           <Box
@@ -618,17 +612,10 @@ function ProtectARoute() {
         status from the handler cancels the settlement, so a request you refuse costs the buyer
         nothing.
       </Note>
-      <Stack spacing={2}>
-        <Typography variant="h5" component="h3" color="text.primary">
-          With an API key
-        </Typography>
-        <Note>
-          For <C>stellar:pubnet</C> the same client sends your key through its{" "}
-          <C>createAuthHeaders</C> hook, so the seller changes its configuration, not its code.
-          Read the key from the environment.
-        </Note>
-        <SnippetCard title="javascript" snippet={SELLER_KEY} />
-      </Stack>
+      <Note>
+        The client sends your key through its <C>createAuthHeaders</C> hook. Read the key from the
+        environment, never from the code.
+      </Note>
     </DocSection>
   );
 }
@@ -920,7 +907,7 @@ function Errors() {
               <br />
               <C>401 invalid_api_key</C>
             </>,
-            "A request for stellar:pubnet without an active key.",
+            "A /verify or /settle without an active key.",
             <>
               Send <C>Authorization: Bearer</C> with the key from your dashboard.
             </>,
@@ -971,8 +958,8 @@ function Errors() {
 
 function RateLimits() {
   const figures = [
-    { label: "/verify", value: "600", unit: "req / minute", note: "Per caller" },
-    { label: "/settle", value: "600", unit: "req / minute", note: "Per caller" },
+    { label: "/verify", value: "120", unit: "req / minute", note: "Per caller" },
+    { label: "/settle", value: "120", unit: "req / minute", note: "Per caller" },
     { label: "/discovery", value: "120", unit: "req / minute", note: "Per IP address" },
   ];
   return (
@@ -1023,8 +1010,7 @@ function RateLimits() {
       </Box>
       <Note>
         A caller is its IP address, an IPv6 one counted by its /56. On <C>/verify</C> and{" "}
-        <C>/settle</C> for <C>stellar:pubnet</C> it is the API key&apos;s owner instead, wherever
-        its requests come from. Your server calls the two for all of its buyers, so the budget is a
+        <C>/settle</C> it is the API key&apos;s owner instead, wherever its requests come from. Your server calls the two for all of its buyers, so the budget is a
         budget per seller. Every request counts, a malformed one too.
       </Note>
     </DocSection>
@@ -1042,7 +1028,7 @@ function WhatsNext() {
     {
       icon: dashboardIcon,
       title: "Your API key",
-      body: "Get, show or revoke the key for stellar:pubnet on your dashboard.",
+      body: "Get, show or revoke your key on your dashboard.",
       to: DASHBOARD,
     },
     {

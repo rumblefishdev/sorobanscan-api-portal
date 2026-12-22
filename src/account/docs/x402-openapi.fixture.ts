@@ -17,7 +17,7 @@ export const X402_FIXTURE: OpenApiDocument = {
       post: {
         tags: ["payments"],
         summary: "Check a payment.",
-        // No key, or one: a key is asked for on one network only.
+        // No key, or one: the facilitator asks for a key by the network in the body.
         security: [{}, { api_key: [] }],
         responses: { "200": { description: "The verdict" } },
       },
@@ -44,7 +44,7 @@ export const X402_FIXTURE: OpenApiDocument = {
       api_key: {
         type: "http",
         scheme: "bearer",
-        description: "The seller's API key, required for `stellar:pubnet` only.",
+        description: "The seller's API key, required on `stellar:testnet` and `stellar:pubnet`.",
       },
     },
   },

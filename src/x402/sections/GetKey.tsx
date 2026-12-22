@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: "Settle your first payment",
-    text: "Add the key to the facilitator client and charge your first request on mainnet, once it opens.",
+    text: "Add the key to the facilitator client and charge your first request on testnet today, and on mainnet once it opens.",
   },
   {
     title: "Monitor usage",
@@ -62,7 +62,7 @@ export function GetKey() {
           id="key-title"
           title="Get your API key in under a minute"
         >
-          No emails. No waiting. No manual approval. Testnet needs no key; this one is for mainnet.
+          No emails. No waiting. No manual approval. It works on testnet today.
         </SectionHead>
         <ol
           className="grid"

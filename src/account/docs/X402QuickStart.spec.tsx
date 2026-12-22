@@ -62,10 +62,11 @@ describe("the x402 quick start", () => {
     }
   });
 
-  it("says a key is for stellar:pubnet only, as a bearer token", () => {
+  it("says a key is needed on both networks, as a bearer token", () => {
     renderGuide();
     const section = document.getElementById("authentication")!.parentElement!;
-    expect(section.textContent).toMatch(/only for stellar:pubnet/);
+    expect(section.textContent).toMatch(/on stellar:testnet and on stellar:pubnet/);
+    expect(SNIPPETS.SELLER.text).toContain("createAuthHeaders");
     expect(within(section).getByText("Authorization: Bearer YOUR_API_KEY")).toBeTruthy();
     expect(section.textContent).toMatch(/missing_api_key/);
     expect(section.textContent).toMatch(/invalid_api_key/);
