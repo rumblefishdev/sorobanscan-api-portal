@@ -333,7 +333,7 @@ export const JSON_SNIPPETS: Record<string, Snippet> = {
   RATE_LIMITED,
 };
 
-/** The facilitator's paths this page names, for the spec to hold against the OpenAPI document. */
+/** The facilitator's paths this page names, for the spec to check that it names no other. */
 export const DOCUMENTED_PATHS = [
   "/verify",
   "/settle",

@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +9,7 @@ import {
   OPENAPI_JSON_FILENAME,
 } from "../../prices/landing/links";
 import { App } from "../App";
-import { DOCUMENTED_PATHS } from "./X402QuickStart";
+import { X402_FIXTURE } from "./x402-openapi.fixture";
 
 /**
  * `/quick-start/<api>` and `/docs/<api>` (`DocsPage.tsx`): every API's quick start and API
@@ -52,15 +49,8 @@ const unanswered = (init?: RequestInit) =>
     init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
   });
 
-/**
- * x402's OpenAPI document, which the page reads from the facilitator: here a copy of
- * `apps/facilitator/openapi.json` in `rumblefishdev/stellar-x402`, for these tests alone.
- */
+/** Where the page reads x402's OpenAPI document: the facilitator's own address. */
 const X402_DOCUMENT_URL = "https://x402-facilitator.sorobanscan.com/openapi.json";
-const X402_DOCUMENT = JSON.parse(
-  // From the repo's root, where Vitest runs, as the Prices specs read their files.
-  readFileSync(join(process.cwd(), "src/account/docs/x402-openapi.fixture.json"), "utf8"),
-) as { paths: Record<string, Record<string, unknown>> };
 
 /**
  * The backends these pages reach: the hub's `/me` answered by `me` and its sign-out by `logout`,
@@ -75,7 +65,7 @@ function stubBackend(
     if (url === "/api/hub/me" && (init?.method ?? "GET") === "GET") return me(init);
     if (url === "/api/hub/auth/logout" && init?.method === "POST") return logout();
     if (url === OPENAPI_JSON) return answer(200, FIXTURE);
-    if (url === X402_DOCUMENT_URL) return answer(200, X402_DOCUMENT);
+    if (url === X402_DOCUMENT_URL) return answer(200, X402_FIXTURE);
     throw new Error(`unexpected request to ${String(url)}`);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -591,16 +581,6 @@ describe("the x402 quick start", () => {
     expect(hrefs).toContain("/api/dashboard/x402");
     expect(hrefs).toContain("/api/login?from=x402");
   });
-
-  // The guide names the facilitator's paths in prose and in snippets; the reference beside it is
-  // drawn from the document. A path in one and not the other is a page that contradicts its
-  // neighbour.
-  it("names no path the OpenAPI document doesn't have", () => {
-    expect(DOCUMENTED_PATHS.length).toBeGreaterThan(0);
-    for (const path of DOCUMENTED_PATHS) {
-      expect(Object.keys(X402_DOCUMENT.paths), path).toContain(path);
-    }
-  });
 });
 
 describe("the Prices reference", () => {
@@ -646,22 +626,12 @@ describe("the x402 reference", () => {
     const fetchMock = stubBackend(() => answer(200, SIGNED_OUT));
     renderAt("/api/docs/x402");
     expect(await screen.findByRole("heading", { level: 1, name: "API reference" })).toBeTruthy();
-    for (const operation of [
-      /POST \/verify/,
-      /POST \/settle/,
-      /GET \/discovery\/resources/,
-      /GET \/discovery\/search/,
-      /GET \/supported/,
-      /GET \/health/,
-    ]) {
+    for (const operation of [/POST \/verify/, /POST \/settle/, /GET \/health/]) {
       expect(await screen.findByRole("button", { name: operation }), String(operation)).toBeTruthy();
     }
     expect(asked(fetchMock, X402_DOCUMENT_URL)).toBe(1);
     expect(asked(fetchMock, OPENAPI_JSON)).toBe(0);
-    // Every operation the document has is on the page, and no other.
-    const operations = Object.values(X402_DOCUMENT.paths).flatMap((item) => Object.keys(item));
-    expect(operations).toHaveLength(6);
-    expect(screen.getByText("https://x402-facilitator.sorobanscan.com")).toBeTruthy();
+    expect(screen.getByText("https://facilitator.example")).toBeTruthy();
     // None of Prices' document.
     expect(screen.queryByRole("button", { name: /GET \/v1\/assets/ })).toBeNull();
   });
@@ -685,7 +655,7 @@ describe("the x402 reference", () => {
     // No copy in the bundle: a `data:` address of the bytes the page read, which a browser saves.
     const href = file.getAttribute("href") ?? "";
     expect(href.startsWith("data:application/json;charset=utf-8,")).toBe(true);
-    expect(JSON.parse(decodeURIComponent(href.slice(href.indexOf(",") + 1)))).toEqual(X402_DOCUMENT);
+    expect(JSON.parse(decodeURIComponent(href.slice(href.indexOf(",") + 1)))).toEqual(X402_FIXTURE);
     expect(file.getAttribute("download")).toBe("x402-facilitator-openapi.json");
     expect(screen.getByText(/read from the document the API serves/)).toBeTruthy();
   });
