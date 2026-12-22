@@ -31,5 +31,5 @@ fi
 
 # Hashed files, safe to cache for good.
 aws s3 sync dist/assets/ "${BUCKET}assets/" ${dryrun[@]+"${dryrun[@]}"} --cache-control "$IMMUTABLE"
-# Everything else (index.html, the OpenAPI documents, the favicons), checked on every load.
+# Everything else (index.html, Prices' OpenAPI document, the favicons), checked on every load.
 aws s3 sync dist/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --exclude "assets/*" --cache-control "$REVALIDATE"

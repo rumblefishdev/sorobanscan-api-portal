@@ -54,15 +54,12 @@ const DESCRIPTION: Record<DocsKind, Record<Product, string>> = {
 };
 
 /**
- * x402's OpenAPI document: a copy of `apps/facilitator/openapi.json` in
- * `rumblefishdev/stellar-x402`, in this bundle at `public/docs/x402/openapi.json`. The facilitator
- * doesn't serve the document itself yet, so the page renders the copy and says so (`served`).
+ * x402's OpenAPI document, as the facilitator's address serves it. No copy is kept here: the
+ * "OpenAPI JSON" link saves the bytes the page fetched.
  */
 const X402_DOCUMENT: ApiDocument = {
-  url: `${import.meta.env.BASE_URL}docs/x402/openapi.json`,
-  download: `${import.meta.env.BASE_URL}docs/x402/openapi.json`,
+  url: "https://x402-facilitator.sorobanscan.com/openapi.json",
   filename: "x402-facilitator-openapi.json",
-  served: false,
 };
 
 // Chunks of their own, as in the Prices portal: a visitor who never opens a reference, or x402's

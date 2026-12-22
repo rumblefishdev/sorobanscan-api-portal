@@ -413,15 +413,14 @@ the redirect would be sent round a loop.
 The Prices tab shows the Prices portal's quick start (`src/prices/quickstart/`) and its reference,
 which renders the document Prices' API serves. x402's quick start is
 `src/account/docs/X402QuickStart.tsx`, written from the facilitator's README and example seller in
-`rumblefishdev/stellar-x402`. x402's reference renders `public/docs/x402/openapi.json`, served at
-`/api/docs/x402/openapi.json`: a copy of `apps/facilitator/openapi.json` in that repo, to be
-copied again whenever that file changes. The facilitator doesn't serve the document itself yet;
-once it does, the page should read it from there, as Prices' does. Both x402 pages are behind
+`rumblefishdev/stellar-x402`. x402's reference renders the document the facilitator serves at
+`https://x402-facilitator.sorobanscan.com/openapi.json`, and its "OpenAPI JSON" link saves those
+bytes, so the hub keeps no copy. Both x402 pages are behind
 `VITE_PRODUCTS`, as its dashboard tab is.
 
 The pages are drawn in the browser, so a reader that runs no scripts (most agents, some crawlers)
 gets the hub's empty HTML at these addresses. What such a reader can use today is the two OpenAPI
-documents, which are plain files: `/api/docs/x402/openapi.json` and
+documents: `https://x402-facilitator.sorobanscan.com/openapi.json` and
 `/api/prices-api/openapi.json`. Drawing the pages at build time is not done.
 
 ## Putting it on production
