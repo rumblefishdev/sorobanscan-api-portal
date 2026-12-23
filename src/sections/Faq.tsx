@@ -16,7 +16,7 @@ const QUESTIONS = [
   {
     question: "Mainnet or testnet?",
     answer:
-      "The x402 Facilitator runs on testnet today, where it is free, and on mainnet soon. Prices API serves mainnet prices with a free key. Paying per request, for Prices API and Soroban Scan API, is in testnet USDC today.",
+      "The x402 Facilitator is open to sellers on testnet today, where it is free, and on mainnet soon. Prices API serves mainnet prices, with a free key or per request in mainnet USDC. Soroban Scan API sells mainnet data for mainnet USDC, and testnet data for testnet USDC.",
   },
   {
     question: "Can AI agents use these APIs?",

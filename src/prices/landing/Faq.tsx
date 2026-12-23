@@ -74,7 +74,7 @@ const FAQS: readonly Faq[] = [
   {
     question: 'Is the API free?',
     answer:
-      'Yes, with a key: there is no paid plan and no credit card. Without a key, an agent or a script can pay per request in USDC through x402 instead, 0.001 USDC a price; today that is a testnet preview, paid in testnet USDC, for XLM and USDC only. The quick start shows both ways.',
+      'Yes, with a key: there is no paid plan and no credit card. Without a key, an agent or a script can pay per request in USDC through x402 instead, 0.001 USDC a price, paid in mainnet USDC. The quick start shows both ways.',
   },
   {
     question: 'How often are prices updated?',

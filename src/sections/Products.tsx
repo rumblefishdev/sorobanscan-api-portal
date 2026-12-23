@@ -94,14 +94,14 @@ const PRODUCTS: readonly Product[] = [
     ),
     live: true,
     about:
-      "The index behind the Soroban Scan explorer, sold per request to agents and scripts: no key, no sign-up, 0.001 USDC a request through x402. Testnet today.",
+      "The index behind the Soroban Scan explorer, sold per request to agents and scripts: no key, no sign-up, 0.001 USDC a request through x402.",
     points: [
       "Transactions, decoded, with their invocation tree",
       "Contract events, decoded, newest first",
       "Contract interfaces: functions and their types",
-      { text: "Mainnet data, paid in mainnet USDC", soon: true },
+      "Mainnet data for mainnet USDC, testnet data for free testnet USDC",
     ],
-    endpoint: "api-testnet.sorobanscan.com/x402/v1",
+    endpoint: "api.sorobanscan.com/x402/v1",
     links: [{ label: "See how to pay", href: `#${ANCHORS.sorobanScanApi}`, kind: "primary" }],
   },
 ];

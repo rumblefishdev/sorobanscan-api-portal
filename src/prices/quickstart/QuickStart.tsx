@@ -961,7 +961,8 @@ const MCP_README_URL =
   'https://github.com/rumblefishdev/stellar-x402/tree/develop/apps/mcp-local';
 const AGENT_SKILL_URL =
   'https://github.com/rumblefishdev/stellar-prices-api/tree/master/skills/stellar-prices-api';
-const CIRCLE_FAUCET_URL = 'https://faucet.circle.com';
+const RPC_PROVIDERS_URL =
+  'https://developers.stellar.org/docs/data/apis/rpc/providers';
 
 /** A snippet drawn in the body colour alone: the two halves are one string. */
 const plain = (text: string): Snippet => ({ text, view: <>{text}</> });
@@ -990,8 +991,10 @@ const PAID_CLIENT: Record<PaidClient, Snippet> = {
       "command": "node",
       "args": ["/absolute/path/to/stellar-x402/apps/mcp-local/dist/index.js"],
       "env": {
+        "STELLAR_X402_NETWORK": "stellar:pubnet",
+        "STELLAR_X402_RPC_URL": "https://... (a mainnet Soroban RPC)",
         "STELLAR_X402_DISCOVERY_URL": "https://x402-facilitator.sorobanscan.com",
-        "STELLAR_X402_SECRET_KEY": "S... (a testnet-only key)",
+        "STELLAR_X402_SECRET_KEY": "S... (a key for this server alone)",
         "STELLAR_X402_MAX_PER_CALL": "50000",
         "STELLAR_X402_DAILY_BUDGET": "100000"
       }
@@ -1000,17 +1003,20 @@ const PAID_CLIENT: Record<PaidClient, Snippet> = {
 }`),
   node: plain(`// npm install @x402/fetch@2 @x402/stellar@2   (Node 22.12 or newer)
 // node --env-file=.env pay.mjs ${PAID_BASE_URL}/assets/native/price
-// .env holds STELLAR_SECRET_KEY=S... of a testnet account with testnet USDC
+// .env holds STELLAR_SECRET_KEY=S... of a mainnet account with USDC (real money),
+// and STELLAR_RPC_URL=https://... of a mainnet Soroban RPC
 import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from "@x402/fetch";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
 
 const secret = process.env.STELLAR_SECRET_KEY;
 if (!secret) throw new Error("STELLAR_SECRET_KEY is not set");
+const rpcUrl = process.env.STELLAR_RPC_URL;
+if (!rpcUrl) throw new Error("STELLAR_RPC_URL is not set");
 const [url, body] = process.argv.slice(2);
-const signer = createEd25519Signer(secret, "stellar:testnet");
+const signer = createEd25519Signer(secret, "stellar:pubnet");
 const pay = wrapFetchWithPaymentFromConfig(fetch, {
-  schemes: [{ network: "stellar:testnet", client: new ExactStellarScheme(signer) }],
+  schemes: [{ network: "stellar:pubnet", client: new ExactStellarScheme(signer, { url: rpcUrl }) }],
   spendControls: { maxAmountPerPayment: "$0.01" }, // a higher price is refused before signing
 });
 const res = await pay(url, body ? { method: "POST", headers: { "content-type": "application/json" }, body } : {});
@@ -1124,7 +1130,7 @@ function TwoWays() {
           points={[
             'No key, no sign-up: each request is paid in USDC through x402.',
             'Made for AI agents: 0.001 USDC a price, 0.005 for candles or a batch.',
-            'Testnet preview: paid in testnet USDC, for XLM and USDC only.',
+            'Paid in mainnet USDC, real money, for every asset the API covers.',
           ]}
           href="#pay-per-request"
           cta="Pay per request"
@@ -1884,17 +1890,12 @@ function PayPerRequest() {
           ))}
         </Stack>
       </DocCard>
-      <DocCard title="Testnet preview">
+      <DocCard title="Real money">
         <Typography variant="body1" sx={body}>
-          Payments are in testnet USDC today, so the routes sell a sandbox of
-          the mainnet data: the assets <Mono>native</Mono> and USDC (
-          <Mono>{USDC}</Mono>), <Mono>ohlcv</Mono> for{' '}
-          <Mono>1h</Mono> or <Mono>24h</Mono> without{' '}
-          <Mono>start</Mono> or <Mono>end</Mono>, and a batch of
-          at most 5 of them. Anything else answers{' '}
-          <Mono>403 sandbox_scope</Mono>. A payment settles only when the
-          route answers below 400, so a refused request costs nothing. For other
-          assets and longer history, use the free key.
+          Payments are in mainnet USDC. The routes sell the same assets, history
+          and batches as the keyed ones. An asset with no price, or a request
+          with no candles, answers 404. A payment settles only when the route
+          answers below 400, so a refused request costs nothing.
         </Typography>
       </DocCard>
       <DocCard
@@ -1911,10 +1912,11 @@ function PayPerRequest() {
       />
       <DocCard title="Before you pay">
         <Typography variant="body1" sx={body}>
-          The payer is a Stellar testnet account with a USDC trustline and
-          testnet USDC from <Ext href={CIRCLE_FAUCET_URL}>Circle&apos;s faucet</Ext>.
-          Keep its secret key out of browsers and repositories, and on it only
-          what you are willing to spend. An agent pays with the{' '}
+          The payer is a Stellar mainnet account with a USDC trustline, some
+          USDC and the few XLM the network locks for them. Paying also takes the
+          URL of a <Ext href={RPC_PROVIDERS_URL}>mainnet Soroban RPC</Ext>.
+          Keep the account&apos;s secret key out of browsers and repositories,
+          and on it only what you are willing to spend. An agent pays with the{' '}
           <Ext href={MCP_README_URL}>stellar-x402 MCP server</Ext>, which finds
           the routes in the facilitator&apos;s catalog and holds each payment to
           a limit per call and per day (it is not on npm yet: build it from
@@ -2030,7 +2032,7 @@ export function QuickStart({ rateLimit }: { rateLimit?: number }) {
     <DocPage
       sections={SECTIONS}
       title="Get your first response in under 5 minutes"
-      lede="Follow this guide to authenticate, make your first API call and understand the response. No SDK required — a terminal and a free API key are all you need, or, for an agent, a testnet account that pays per request."
+      lede="Follow this guide to authenticate, make your first API call and understand the response. No SDK required — a terminal and a free API key are all you need, or, for an agent, a Stellar account that pays per request."
     >
       <TwoWays />
       <Prerequisites />
