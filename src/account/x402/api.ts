@@ -33,7 +33,7 @@ export type X402Key =
     };
 
 /**
- * The account's payments on Mainnet this month against its plan's quota, as x402's
+ * The account's payments on testnet this month against its plan's quota, as x402's
  * `details.usage` states them, in Prices' shape. Counts are whole and `remaining` is never below
  * 0, while `used` can pass `limit`, which is at least 1. Instants are RFC 3339, UTC, to the second.
  */

@@ -5,7 +5,7 @@ import { DashboardCard, NoticeStrip, UsageMeter } from "../../prices/landing/Das
 import { RUMBLEFISH_CONTACT } from "../../prices/landing/links";
 import type { X402Usage } from "./api";
 
-const TITLE = "Monthly Usage · Mainnet";
+const TITLE = "Monthly Usage · Testnet";
 
 /** A date as Prices' usage card writes its reset: day and month, in UTC ("1 December"). */
 const dayAndMonth = (value: string) =>
@@ -15,7 +15,7 @@ const dayAndMonth = (value: string) =>
 const planLabel = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 /**
- * The x402 tab's "Monthly Usage · Mainnet": the account's payments on Mainnet this month against
+ * The x402 tab's "Monthly Usage · Testnet": the account's payments on testnet this month against
  * its plan's quota, from x402's `details.usage`, or `null` when x402 couldn't read them. Prices'
  * usage card (`UsageFigures`, and the failed state of `UsageCard` in `../prices/PricesTab.tsx`)
  * from the same parts, in x402's words: what is counted is payments, and what refuses past the
@@ -49,7 +49,7 @@ export function X402UsageCard({ usage }: { usage: X402Usage | null }) {
       {usage.used >= usage.limit && (
         <NoticeStrip tone="error">
           <p data-testid="usage-quota-reached">
-            Monthly quota reached. Mainnet <strong>/settle</strong> refuses until {resets}.{" "}
+            Monthly quota reached. Testnet <strong>/settle</strong> refuses until {resets}.{" "}
             {/* A link here: the x402 tab has no Rate Limit card to carry one, as Prices' has. */}
             <strong>
               <Box component="a" href={RUMBLEFISH_CONTACT} sx={{ ...UNDERLINED, color: "inherit" }}>
