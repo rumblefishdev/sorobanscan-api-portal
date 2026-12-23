@@ -35,7 +35,7 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
   [
     "Mainnet or testnet?",
-    "Testnet today, mainnet soon, on the same host. The network comes from each payment, so switching is one string. Testnet is free for development.",
+    "Testnet today, mainnet soon, on the same host. Only our own two APIs sell on mainnet already. The network comes from each payment, so switching is one string. Testnet is free for development.",
   ],
   [
     "What does it cost on mainnet?",

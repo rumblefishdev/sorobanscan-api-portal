@@ -108,9 +108,8 @@ it("has a card per product, linked as the design links it", () => {
   expect(within(products).getByRole("link", { name: "Explore Prices API" }).getAttribute("href")).toBe("/api/prices-api/");
   expect(within(products).getByRole("link", { name: "Explore x402 Facilitator" }).getAttribute("href")).toBe("/api/x402-facilitator/");
   expect(within(products).getByRole("link", { name: "See how to pay" }).getAttribute("href")).toBe("#soroban-scan-api");
-  for (const text of ["api.sorobanscan.com/prices", "x402-facilitator.sorobanscan.com", "api-testnet.sorobanscan.com/x402/v1"])
+  for (const text of ["api.sorobanscan.com/prices", "x402-facilitator.sorobanscan.com", "api.sorobanscan.com/x402/v1"])
     expect(within(products).getByText(text)).toBeTruthy();
-  expect(products.textContent).not.toContain("api.sorobanscan.com/x402");
 });
 
 // What the x402 Facilitator doesn't do yet keeps its place on the card, marked (akot, 2026-11-23):
@@ -170,11 +169,12 @@ it("keeps the design's placeholders", () => {
 });
 
 // Soroban Scan API is sold only through agentic payments: per request, through x402, no key
-// (akot, 2026-12-01; the routes are soroban-block-explorer task 0682's, on testnet).
+// (akot, 2026-12-01; the routes are soroban-block-explorer task 0682's, on both networks).
 it("offers the Soroban Scan API per request through x402, with no key", () => {
   renderAt("/api/");
   const section = document.getElementById("soroban-scan-api")!;
-  expect(within(section).getByText("LIVE ON TESTNET")).toBeTruthy();
+  expect(within(section).getByText("LIVE ON MAINNET")).toBeTruthy();
+  expect(section.textContent).toContain("testnet data for free testnet USDC at api-testnet.sorobanscan.com");
   expect(section.textContent).toContain("No API key, no sign-up: each request is paid in USDC through x402");
   expect(within(section).getByRole("link", { name: "Agent skill" }).getAttribute("href")).toBe(
     "https://github.com/rumblefishdev/soroban-block-explorer/tree/develop/skills/sorobanscan-api",
@@ -187,10 +187,11 @@ it("offers the Soroban Scan API per request through x402, with no key", () => {
   );
 });
 
-it("says the x402 Facilitator is on testnet today and on mainnet soon", () => {
+it("says who sells on mainnet, and that other sellers wait for it", () => {
   renderAt("/api/");
   const answer = within(document.getElementById("faq")!).getByText("Mainnet or testnet?").closest("details")!;
-  expect(answer.textContent).toContain("runs on testnet today, where it is free, and on mainnet soon");
+  expect(answer.textContent).toContain("open to sellers on testnet today, where it is free, and on mainnet soon");
+  expect(answer.textContent).toContain("Soroban Scan API sells mainnet data for mainnet USDC");
 });
 
 // Production has no ranking, `/discovery/search` or MCP server yet (2026-11-23): the hub says so.
@@ -227,7 +228,7 @@ it("names the curl preview by its bar", () => {
   const preview = screen.getByRole("region", { name: "soroban-scan-api" });
   expect(preview.tagName).toBe("PRE");
   expect(preview.getAttribute("tabindex")).toBe("0");
-  expect(preview.textContent).toContain("curl -i api-testnet.sorobanscan.com/x402/v1/contracts/");
+  expect(preview.textContent).toContain("curl -i api.sorobanscan.com/x402/v1/contracts/");
 });
 
 it("has the design's footer", () => {

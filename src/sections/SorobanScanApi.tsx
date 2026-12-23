@@ -2,14 +2,15 @@ import { ANCHORS, EXPLORER_URL, SOROBANSCAN_SKILL_URL } from "../links";
 
 /**
  * What the API is today (akot, 2026-12-01): sold only through agentic payments, one request at a
- * time through x402 with no key, on testnet. The three routes are soroban-block-explorer task
- * 0682's; the design's access-model placeholder is answered by the third point.
+ * time through x402 with no key, on mainnet and on testnet. The three routes are
+ * soroban-block-explorer task 0682's; the design's access-model placeholder is answered by the
+ * third point.
  */
 const POINTS = [
   "Skip running and maintaining your own Soroban indexer",
   "Decoded transactions, contract events and contract interfaces, not raw XDR",
   "No API key, no sign-up: each request is paid in USDC through x402, made for AI agents",
-  "Testnet preview: testnet data for testnet USDC, 0.001 USDC a request; mainnet next",
+  "Mainnet data for mainnet USDC, 0.001 USDC a request; testnet data for free testnet USDC at api-testnet.sorobanscan.com",
 ];
 
 /** A key of the preview's JSON, in the accent. */
@@ -27,11 +28,11 @@ function Preview() {
         <span id="ssa-preview-name" className="preview-name">
           soroban-scan-api
         </span>
-        <span className="preview-note">Testnet · 0.001 USDC a request</span>
+        <span className="preview-note">Mainnet · 0.001 USDC a request</span>
       </div>
       <pre tabIndex={0} role="region" aria-labelledby="ssa-preview-name">
         <span className="preview-prompt">$</span>
-        {" curl -i api-testnet.sorobanscan.com/x402/v1/contracts/C…/events\n\n"}
+        {" curl -i api.sorobanscan.com/x402/v1/contracts/C…/events\n\n"}
         <span className="preview-prompt"># 402 Payment Required: 0.001 USDC</span>
         {"\n"}
         <span className="preview-ok"># paid through x402: 200 OK</span>
@@ -62,7 +63,7 @@ export function SorobanScanApi() {
         <div className="section-head ssa-head">
           <div className="ssa-tag">
             <p className="eyebrow">Soroban Scan API</p>
-            <span className="pill pill-lg pill-live">LIVE ON TESTNET</span>
+            <span className="pill pill-lg pill-live">LIVE ON MAINNET</span>
           </div>
           <h2 id="ssa-title">The explorer’s index, as an API</h2>
           <p className="section-lead">
