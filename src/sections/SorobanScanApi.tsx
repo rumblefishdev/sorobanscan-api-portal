@@ -10,7 +10,7 @@ const POINTS = [
   "Skip running and maintaining your own Soroban indexer",
   "Decoded transactions, contract events and contract interfaces, not raw XDR",
   "No API key, no sign-up: each request is paid in USDC through x402, made for AI agents",
-  "Mainnet data for mainnet USDC, 0.001 USDC a request; testnet data for free testnet USDC",
+  "Mainnet data for mainnet USDC, 0.001 USDC a request; testnet data for free testnet USDC at api-testnet.sorobanscan.com",
 ];
 
 /** A key of the preview's JSON, in the accent. */

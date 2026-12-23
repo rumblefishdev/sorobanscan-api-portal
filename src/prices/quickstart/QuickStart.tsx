@@ -946,8 +946,8 @@ export const EXAMPLES: Record<ExampleKey, Snippet> = {
  * The keyless twins (stellar-prices-api task 0356): the same host, under
  * `/x402/v1`, paid per request in USDC through x402. Not in the OpenAPI
  * document, so not in `DOCUMENTED_PATHS`: a buyer reads the terms from the
- * `402` and the stellar-x402 catalog. Checked against the live routes on
- * 2026-12-01 (stellar-prices-api task 0358).
+ * `402` and the stellar-x402 catalog. They sell on mainnet since
+ * stellar-prices-api task 0375.
  */
 const PAID_BASE_URL = BASE_URL.replace(/\/v1$/, '/x402/v1');
 
@@ -1895,7 +1895,11 @@ function PayPerRequest() {
           Payments are in mainnet USDC. The routes sell the same assets, history
           and batches as the keyed ones. An asset with no price, or a request
           with no candles, answers 404. A payment settles only when the route
-          answers below 400, so a refused request costs nothing.
+          answers below 400, so a refused request costs nothing. Once the
+          payment was sent, though, a <Mono>402</Mono> that carries a{' '}
+          <Mono>PAYMENT-RESPONSE</Mono>, a <Mono>502</Mono> or a{' '}
+          <Mono>504</Mono> may still settle: check the payer&apos;s last
+          transaction on a block explorer before paying again.
         </Typography>
       </DocCard>
       <DocCard
