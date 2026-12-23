@@ -274,6 +274,12 @@ describe("what the page claims", () => {
     expect(example).toContain('"network": "stellar:testnet"');
   });
 
+  it("names budgets of the key's account, none of the payer's or the recipient's", () => {
+    at();
+    expect(text()).toContain("Spend budgets per account and for everyone together");
+    expect(text()).not.toMatch(/budgets per payer/);
+  });
+
   it("answers the network, key, ranking and price questions as things are", () => {
     at();
     const answer = (question: string) =>

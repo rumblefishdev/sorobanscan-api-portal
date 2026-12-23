@@ -72,6 +72,19 @@ describe("the x402 quick start", () => {
     expect(section.textContent).toMatch(/invalid_api_key/);
   });
 
+  it("sends the key in every call to /verify and /settle", () => {
+    const calls = Object.values(SNIPPETS).filter(({ text }) =>
+      /x402-facilitator\.sorobanscan\.com\/(verify|settle)/.test(text),
+    );
+    expect(calls).toHaveLength(3);
+    for (const { text } of calls) expect(text).toContain("Bearer YOUR_API_KEY");
+  });
+
+  it("never limits the key to stellar:pubnet", () => {
+    const { container } = renderGuide();
+    expect(container.textContent).not.toMatch(/(only )?for stellar:pubnet/i);
+  });
+
   // What the facilitator doesn't have, and what isn't decided: none of it may be promised here.
   it.each([
     ["a search endpoint", /discovery\/search/i],

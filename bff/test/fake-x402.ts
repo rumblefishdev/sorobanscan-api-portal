@@ -3,7 +3,7 @@ import type { ProductRoute } from "./fake-product.ts";
 /** The key value x402's fake reveals. */
 export const X402_KEY = "x402_the-revealed-key-value-0123456789";
 
-/** The account's payments on Mainnet this month, as x402's `account` has them (`details.usage`). */
+/** The account's payments on testnet this month, as x402's `account` has them (`details.usage`). */
 export const X402_USAGE = {
   used: 312,
   remaining: 688,

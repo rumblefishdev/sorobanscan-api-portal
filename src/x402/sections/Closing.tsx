@@ -4,7 +4,7 @@ import { DocsLink, GetKeyLink, SectionHead } from "../components/SectionHead";
 const LIMITS = [
   "Your server’s calls to /verify and /settle carry your key; buyers never need one",
   "Rate limits on /verify, /settle and /discovery, with a clear 429",
-  "Spend budgets per payer, recipient and asset stop fee-drain abuse",
+  "Spend budgets per account and for everyone together stop fee-drain abuse",
   "Network fees sponsored on testnet today, and on mainnet when it opens",
 ];
 

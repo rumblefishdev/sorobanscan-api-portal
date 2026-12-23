@@ -163,7 +163,7 @@ const SELLER = snippet(
   "// The Stellar account that is paid.",
   "const payTo = process.env.SELLER_ADDRESS;",
   "",
-  "const headers = { Authorization: `Bearer ${process.env.X402_FACILITATOR_API_KEY}` };",
+  "const headers = { Authorization: `Bearer ${process.env.X402_API_KEY}` };",
   "const facilitator = new HTTPFacilitatorClient({",
   `  url: "${BASE_URL}",`,
   "  createAuthHeaders: async () => ({ verify: headers, settle: headers, supported: headers }),",
@@ -232,6 +232,7 @@ type ByHandLang = (typeof BY_HAND_LANGS)[number]["key"];
 const VERIFY: Record<ByHandLang, Snippet> = {
   curl: snippet(
     `curl -X POST "${BASE_URL}/verify" \\`,
+    `  -H "Authorization: Bearer ${PLACEHOLDER_KEY}" \\`,
     '  -H "Content-Type: application/json" \\',
     "  -d @payment.json",
   ),
@@ -239,7 +240,10 @@ const VERIFY: Record<ByHandLang, Snippet> = {
     "// payment: the body shown under payment.json",
     `const res = await fetch("${BASE_URL}/verify", {`,
     '  method: "POST",',
-    '  headers: { "Content-Type": "application/json" },',
+    "  headers: {",
+    '    "Content-Type": "application/json",',
+    `    Authorization: "Bearer ${PLACEHOLDER_KEY}",`,
+    "  },",
     "  body: JSON.stringify(payment),",
     "});",
     "const verdict = await res.json();",
@@ -255,6 +259,7 @@ const VERIFY_REFUSED = json({
 });
 const SETTLE_REQUEST = snippet(
   `curl -X POST "${BASE_URL}/settle" \\`,
+  `  -H "Authorization: Bearer ${PLACEHOLDER_KEY}" \\`,
   '  -H "Content-Type: application/json" \\',
   "  -d @payment.json",
 );
@@ -478,7 +483,7 @@ function Prerequisites() {
     <DocSection
       id="prerequisites"
       title="Prerequisites"
-      lede="Three things, and the third only for stellar:pubnet."
+      lede="Three things, on testnet too."
     >
       <Steps
         steps={[
@@ -696,8 +701,8 @@ function ByHand() {
         <C>paymentPayload</C> is what the buyer sent in <C>PAYMENT-SIGNATURE</C>, passed on
         unchanged; <C>paymentRequirements</C> is the price you set. <C>amount</C> is a string of
         digits in the token&apos;s smallest unit: USDC has 7 decimals on Stellar, so{" "}
-        <C>10000</C> is 0.001 USDC. A body may be 65,536 bytes at most. For <C>stellar:pubnet</C>{" "}
-        add the <C>Authorization</C> header.
+        <C>10000</C> is 0.001 USDC. A body may be 65,536 bytes at most. Both calls carry
+        your key in the <C>Authorization</C> header.
       </Note>
 
       <Stack spacing={2}>
@@ -780,6 +785,11 @@ function ByHand() {
               </>,
               "The checks refused the payment before anything was sent. The refusal is recorded, so the same payment gets the same answer again.",
               "Fix what the reason names; the buyer signs a new payment once extra.expirationLedger has closed.",
+            ],
+            [
+              <C>settle_exact_stellar_quota_exhausted</C>,
+              "Your account used its plan's payments for this month. Nothing was sent.",
+              "Take no new payment before extra.resetsAt: until then each one is refused.",
             ],
           ]}
         />
@@ -1010,8 +1020,9 @@ function RateLimits() {
       </Box>
       <Note>
         A caller is its IP address, an IPv6 one counted by its /56. On <C>/verify</C> and{" "}
-        <C>/settle</C> it is the API key&apos;s owner instead, wherever its requests come from. Your server calls the two for all of its buyers, so the budget is a
-        budget per seller. Every request counts, a malformed one too.
+        <C>/settle</C> it is the API key&apos;s owner instead, wherever its requests
+        come from. Your server calls the two for all of its buyers, so the budget is a budget per
+        seller. A request without a valid key counts nowhere.
       </Note>
     </DocSection>
   );
