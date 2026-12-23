@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: "Settle your first payment",
-    text: "Add the key to the facilitator client and charge your first request on mainnet, once it opens.",
+    text: "Add the key to the facilitator client and charge your first request on testnet today, and on mainnet once it opens.",
   },
   {
     title: "Monitor usage",
@@ -23,8 +23,8 @@ const STEPS = [
 
 /**
  * The card as the design draws it, an illustration: nothing here reads a key. A key is `x402_`
- * and 43 more characters (stellar-x402's `packages/api-keys`); the use of the pubnet quota is
- * not counted yet, so its figure is marked Soon.
+ * and 43 more characters (stellar-x402's `packages/api-keys`); pubnet's
+ * figure is marked Soon until mainnet opens. Testnet has a monthly limit too, shown on the dashboard.
  */
 function KeyCard() {
   return (
@@ -46,7 +46,7 @@ function KeyCard() {
         <div className="tile inset">
           <code>stellar:testnet</code>
           <span className="figure">Free</span>
-          <span>within rate limits</span>
+          <span>within a monthly limit</span>
         </div>
       </div>
     </div>
@@ -62,7 +62,7 @@ export function GetKey() {
           id="key-title"
           title="Get your API key in under a minute"
         >
-          No emails. No waiting. No manual approval. Testnet needs no key; this one is for mainnet.
+          No emails. No waiting. No manual approval. It works on testnet today.
         </SectionHead>
         <ol
           className="grid"

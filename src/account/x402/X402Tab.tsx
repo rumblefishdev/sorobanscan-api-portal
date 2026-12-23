@@ -12,17 +12,17 @@ import { X402KeyCard, type AccountView } from "./X402KeyCard";
 import { X402UsageCard } from "./X402UsageCard";
 
 /**
- * The account's month on Mainnet, once the account is read with a key and x402 sends a usage for
- * it (`null` when x402 couldn't read it), or `undefined` for the Mainnet tile.
+ * The account's month on testnet, once the account is read with a key and x402 sends a usage for
+ * it (`null` when x402 couldn't read it), or `undefined` for the Testnet tile.
  */
 const usageOf = (view: AccountView) =>
   view.state === "ok" && view.account.key.state !== "none" ? view.account.usage : undefined;
 
 /**
  * The dashboard's x402 tab: the API Key card, from the Prices tab's parts without its rate limit;
- * on Mainnet, the account's payments this month; and on testnet, a tile that says no key is
- * needed. The Mainnet tile says what is so there, as it did before the account quota, wherever
- * there is no month to show: while the account is read, when its read failed (the key card says
+ * on testnet, the account's payments this month; and a tile that says mainnet opens soon. x402's
+ * portal issues testnet's keys and counts testnet's payments alone. The Testnet tile says a key is
+ * required, wherever there is no month to show: while the account is read, when its read failed (the key card says
  * so), for an account without a key, and from an x402 that sends no usage. What feeds it is the
  * hub's backend: one `account` call for the key and its use, and `key/reveal` and `key/revoke` on
  * a press.
@@ -98,7 +98,6 @@ export function X402Tab({ account }: { account: Account }) {
         onReload={reload}
         onRevoked={onRevoked}
       />
-      {/* Each network: pubnet reads the key and counts the month's payments, testnet neither. */}
       <Box
         sx={{
           display: "grid",
@@ -110,12 +109,12 @@ export function X402Tab({ account }: { account: Account }) {
         {usage !== undefined ? (
           <X402UsageCard usage={usage} />
         ) : (
-          <DashboardCard title="Mainnet (pubnet)">
+          <DashboardCard title="Testnet">
             <p>API key required on /verify and /settle</p>
           </DashboardCard>
         )}
-        <DashboardCard title="Testnet">
-          <p>No API key needed</p>
+        <DashboardCard title="Mainnet (pubnet)">
+          <p>Opens soon</p>
         </DashboardCard>
       </Box>
     </PortalStatusChrome>

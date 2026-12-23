@@ -51,7 +51,7 @@ const REVOKED_OPEN = {
   key: { state: "revoked", revoked_at: "2026-10-10T09:00:00Z", can_issue: true },
   details: { showable: false },
 };
-/** x402's `details.usage`: a free account's payments on Mainnet this month, 312 of its 1,000. */
+/** x402's `details.usage`: a free account's payments on testnet this month, 312 of its 1,000. */
 const USAGE = {
   used: 312,
   remaining: 688,
@@ -178,25 +178,25 @@ describe("the x402 tab", () => {
     stubHub({ account: () => answer(200, account) });
     renderAt("/api/dashboard/x402");
     await card();
-    const pubnet = screen.getByRole("heading", { level: 2, name: "Mainnet (pubnet)" });
-    expect(pubnet.closest("section")?.textContent).toMatch(
+    const testnet = screen.getByRole("heading", { level: 2, name: "Testnet" });
+    expect(testnet.closest("section")?.textContent).toMatch(
       /API key required on \/verify and \/settle$/,
     );
-    const testnet = screen.getByRole("heading", { level: 2, name: "Testnet" });
-    expect(testnet.closest("section")?.textContent).toMatch(/No API key needed$/);
+    const pubnet = screen.getByRole("heading", { level: 2, name: "Mainnet (pubnet)" });
+    expect(pubnet.closest("section")?.textContent).toMatch(/Opens soon$/);
     const panel = screen.getByRole("tabpanel", { name: "x402" });
     expect(panel.textContent).not.toMatch(/quota|usage|rate limit|plan/i);
   });
 
-  // x402's count of the account's payments on Mainnet this month (`details.usage`): a revoked key's
+  // x402's count of the account's payments on testnet this month (`details.usage`): a revoked key's
   // account still has its month.
   it.each([
     ["an active key", withUsage(ACTIVE)],
     ["a revoked key", withUsage(REVOKED_CAPPED)],
-  ])("shows the month's payments on Mainnet for %s: used of the limit, what is left, the reset and the plan", async (_, account) => {
+  ])("shows the month's payments on testnet for %s: used of the limit, what is left, the reset and the plan", async (_, account) => {
     stubHub({ account: () => answer(200, account) });
     renderAt("/api/dashboard/x402");
-    const usage = await tile("Monthly Usage · Mainnet");
+    const usage = await tile("Monthly Usage · Testnet");
     expect(within(usage).getByTestId("usage-used").textContent).toBe("312");
     expect(within(usage).getByTestId("usage-limit").textContent).toBe("1000");
     expect(usage.textContent).toMatch(/1,000 payments/);
@@ -207,23 +207,23 @@ describe("the x402 tab", () => {
     // The facilitator's own count, so there is no reporting delay to state; and no quota reached.
     expect(usage.textContent).not.toMatch(/delay|last updated|requests/i);
     expect(within(usage).queryByTestId("usage-quota-reached")).toBeNull();
-    // In the Mainnet tile's place; the Testnet one is as it was.
-    expect(screen.queryByRole("heading", { level: 2, name: "Mainnet (pubnet)" })).toBeNull();
-    const testnet = screen.getByRole("heading", { level: 2, name: "Testnet" });
-    expect(testnet.closest("section")?.textContent).toBe("TestnetNo API key needed");
+    // In the Testnet tile's place; the Mainnet one is as it was.
+    expect(screen.queryByRole("heading", { level: 2, name: "Testnet" })).toBeNull();
+    const pubnet = screen.getByRole("heading", { level: 2, name: "Mainnet (pubnet)" });
+    expect(pubnet.closest("section")?.textContent).toBe("Mainnet (pubnet)Opens soon");
   });
 
   // At the quota, and past it: x402's count can pass the limit, and the strip stays.
   it.each([
     ["at", { used: 1000, remaining: 0 }],
     ["past", { used: 1004, remaining: 0 }],
-  ])("says until when Mainnet /settle refuses, %s the quota", async (_, counts) => {
+  ])("says until when Testnet /settle refuses, %s the quota", async (_, counts) => {
     stubHub({ account: () => answer(200, withUsage(ACTIVE, { ...USAGE, ...counts })) });
     renderAt("/api/dashboard/x402");
-    const usage = await tile("Monthly Usage · Mainnet");
+    const usage = await tile("Monthly Usage · Testnet");
     const strip = within(usage).getByTestId("usage-quota-reached");
     expect(strip.textContent).toBe(
-      "Monthly quota reached. Mainnet /settle refuses until 1 December. Contact us for a higher limit.",
+      "Monthly quota reached. Testnet /settle refuses until 1 December. Contact us for a higher limit.",
     );
     const contact = within(strip).getByRole("link", { name: "Contact us for a higher limit." });
     expect(contact.getAttribute("href")).toBe("https://www.rumblefish.dev/contact/");
@@ -250,41 +250,41 @@ describe("the x402 tab", () => {
     stubHub({ account: () => answer(200, withUsage(ACTIVE, usage)) });
     renderAt("/api/dashboard/x402");
     const key = await card();
-    const failed = await tile("Monthly Usage · Mainnet");
+    const failed = await tile("Monthly Usage · Testnet");
     expect(body(failed)).toBe("Could not load your usage.");
     // The page's one failure: the key itself was read.
     expect(screen.getByRole("alert")).toBe(within(failed).getByTestId("usage-failed"));
     expect(within(key).getByText("Active")).toBeTruthy();
-    expect(screen.queryByRole("heading", { level: 2, name: "Mainnet (pubnet)" })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: "Testnet" })).toBeNull();
   });
 
-  // Until the account is read there is no month to show: the Mainnet tile is true for everyone.
-  it("keeps the Mainnet tile while the account is asked for, then shows the month", async () => {
+  // Until the account is read there is no month to show: the Testnet tile is true for everyone.
+  it("keeps the Testnet tile while the account is asked for, then shows the month", async () => {
     let answerAccount: (response: Response) => void = () => {};
     stubHub({ account: () => new Promise<Response>((resolve) => (answerAccount = resolve)) });
     renderAt("/api/dashboard/x402");
     await screen.findByText("Checking for your API key…");
-    const pubnet = await screen.findByRole("heading", { level: 2, name: "Mainnet (pubnet)" });
-    expect(body(pubnet.closest("section") as HTMLElement)).toBe(
+    const testnet = await screen.findByRole("heading", { level: 2, name: "Testnet" });
+    expect(body(testnet.closest("section") as HTMLElement)).toBe(
       "API key required on /verify and /settle",
     );
-    expect(screen.queryByRole("heading", { level: 2, name: "Monthly Usage · Mainnet" })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: "Monthly Usage · Testnet" })).toBeNull();
     answerAccount(answer(200, withUsage(ACTIVE)));
-    const usage = await tile("Monthly Usage · Mainnet");
+    const usage = await tile("Monthly Usage · Testnet");
     expect(within(usage).getByTestId("usage-used").textContent).toBe("312");
   });
 
-  // A failed read is the key card's to say; the Mainnet tile stays as it was.
-  it("keeps the Mainnet tile when the account can't be read", async () => {
+  // A failed read is the key card's to say; the Testnet tile stays as it was.
+  it("keeps the Testnet tile when the account can't be read", async () => {
     stubHub({ account: () => answer(502, { error: "x402_unavailable" }) });
     renderAt("/api/dashboard/x402");
     const failed = await screen.findByTestId("account-failed");
     expect(screen.getByRole("alert")).toBe(failed);
-    const pubnet = screen.getByRole("heading", { level: 2, name: "Mainnet (pubnet)" });
-    expect(body(pubnet.closest("section") as HTMLElement)).toBe(
+    const testnet = screen.getByRole("heading", { level: 2, name: "Testnet" });
+    expect(body(testnet.closest("section") as HTMLElement)).toBe(
       "API key required on /verify and /settle",
     );
-    expect(screen.queryByRole("heading", { level: 2, name: "Monthly Usage · Mainnet" })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: "Monthly Usage · Testnet" })).toBeNull();
     expect(screen.queryByTestId("usage-failed")).toBeNull();
   });
 

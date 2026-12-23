@@ -9,9 +9,11 @@ import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
 
+const headers = { Authorization: \`Bearer \${process.env.X402_API_KEY}\` };
 const facilitator = new HTTPFacilitatorClient({
   url: "${FACILITATOR_URL}",
-  // Testnet needs no key. Mainnet, when it opens, takes your API key.
+  createAuthHeaders: async () =>
+    ({ verify: headers, settle: headers, supported: headers }),
 });
 const server = new x402ResourceServer(facilitator)
   .register("stellar:testnet", new ExactStellarScheme());
@@ -45,7 +47,7 @@ export function Quickstart() {
     <section id="quickstart" aria-labelledby="qs-title" className="wrap section">
       <SectionHead badge="Quickstart" id="qs-title" title="Charge for an endpoint in a few lines">
         Point the standard x402 middleware at our facilitator and you are live on testnet, with
-        no key. Mainnet comes soon, with the key from your dashboard.
+        the free key from your dashboard. Mainnet comes soon.
       </SectionHead>
       <div className="code-row">
         <div className="code-card" style={{ flex: "1 1 520px" }}>
@@ -64,9 +66,8 @@ export function Quickstart() {
         </div>
       </div>
       <p className="note">
-        Works with any x402 v2 client and middleware: Express, Next.js, Hono, fetch. Testnet is free
-        and needs no key; on stellar:pubnet, when mainnet opens, your server sends its key to
-        /verify and /settle. Buyers need no key.
+        Works with any x402 v2 client and middleware: Express, Next.js, Hono, fetch. Testnet is free.
+        Your server sends its key to /verify and /settle. Buyers need no key.
       </p>
     </section>
   );
