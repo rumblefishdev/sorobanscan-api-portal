@@ -32,7 +32,7 @@ function Preview() {
       </div>
       <pre tabIndex={0} role="region" aria-labelledby="ssa-preview-name">
         <span className="preview-prompt">$</span>
-        {" curl -i api.sorobanscan.com/x402/v1/contracts/C…/events\n\n"}
+        {" curl -i https://api.sorobanscan.com/x402/v1/contracts/C…/events\n\n"}
         <span className="preview-prompt"># 402 Payment Required: 0.001 USDC</span>
         {"\n"}
         <span className="preview-ok"># paid through x402: 200 OK</span>

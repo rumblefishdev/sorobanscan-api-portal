@@ -228,7 +228,7 @@ it("names the curl preview by its bar", () => {
   const preview = screen.getByRole("region", { name: "soroban-scan-api" });
   expect(preview.tagName).toBe("PRE");
   expect(preview.getAttribute("tabindex")).toBe("0");
-  expect(preview.textContent).toContain("curl -i api.sorobanscan.com/x402/v1/contracts/");
+  expect(preview.textContent).toContain("curl -i https://api.sorobanscan.com/x402/v1/contracts/");
 });
 
 it("has the design's footer", () => {

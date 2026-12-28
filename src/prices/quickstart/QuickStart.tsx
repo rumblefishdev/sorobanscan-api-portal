@@ -1021,7 +1021,7 @@ const pay = wrapFetchWithPaymentFromConfig(fetch, {
 });
 const res = await pay(url, body ? { method: "POST", headers: { "content-type": "application/json" }, body } : {});
 const receipt = res.headers.get("payment-response");
-console.error(\`HTTP \${res.status}\`, receipt ? decodePaymentResponseHeader(receipt) : "(not settled)");
+console.error(\`HTTP \${res.status}\`, receipt ? decodePaymentResponseHeader(receipt) : "(no receipt)");
 console.log(await res.text());`),
 };
 
@@ -1898,8 +1898,8 @@ function PayPerRequest() {
           answers below 400, so a refused request costs nothing. Once the
           payment was sent, though, a <Mono>402</Mono> that carries a{' '}
           <Mono>PAYMENT-RESPONSE</Mono>, a <Mono>502</Mono> or a{' '}
-          <Mono>504</Mono> may still settle: check the payer&apos;s last
-          transaction on a block explorer before paying again.
+          <Mono>504</Mono> may still settle: wait five minutes, then check the
+          payer&apos;s last transaction on a block explorer before paying again.
         </Typography>
       </DocCard>
       <DocCard
@@ -1924,7 +1924,11 @@ function PayPerRequest() {
           <Ext href={MCP_README_URL}>stellar-x402 MCP server</Ext>, which finds
           the routes in the facilitator&apos;s catalog and holds each payment to
           a limit per call and per day (it is not on npm yet: build it from
-          the stellar-x402 repository and point <Mono>args</Mono> at its{' '}
+          the <Mono>develop</Mono> branch of the stellar-x402 repository,{' '}
+          <Mono>
+            git clone -b develop https://github.com/rumblefishdev/stellar-x402
+          </Mono>
+          , and point <Mono>args</Mono> at its{' '}
           <Mono>dist/index.js</Mono>); a script pays with the upstream{' '}
           <Mono>@x402/fetch</Mono>. The{' '}
           <Ext href={AGENT_SKILL_URL}>Stellar Prices API agent skill</Ext>{' '}
