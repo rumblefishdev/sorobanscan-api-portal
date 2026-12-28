@@ -52,6 +52,30 @@ describe('quick-start snippets', () => {
   );
 });
 
+/** Readers copy both and pay real money with them, so what decides where and how much is pinned. */
+describe('quick-start paid clients', () => {
+  it('gives the MCP server every setting it needs to pay on mainnet', () => {
+    const config = JSON.parse(SNIPPET_TABLES.PAID!.mcp!.text);
+    expect(config.mcpServers['stellar-x402'].env).toEqual({
+      STELLAR_X402_NETWORK: 'stellar:pubnet',
+      STELLAR_X402_RPC_URL: 'https://... (a mainnet Soroban RPC)',
+      STELLAR_X402_DISCOVERY_URL: 'https://x402-facilitator.sorobanscan.com',
+      STELLAR_X402_SECRET_KEY: 'S... (a key for this server alone)',
+      STELLAR_X402_MAX_PER_CALL: '50000',
+      STELLAR_X402_DAILY_BUDGET: '100000',
+    });
+  });
+
+  it('has the script pay on mainnet, through the reader\'s RPC, one cent at most', () => {
+    const script = SNIPPET_TABLES.PAID!.node!.text;
+    expect(script).toContain('if (!rpcUrl) throw new Error("STELLAR_RPC_URL is not set");');
+    expect(script).toContain('createEd25519Signer(secret, "stellar:pubnet")');
+    expect(script).toContain('network: "stellar:pubnet", client: new ExactStellarScheme(signer, { url: rpcUrl })');
+    expect(script).toContain('maxAmountPerPayment: "$0.01"');
+    expect(script).not.toContain('stellar:testnet');
+  });
+});
+
 /**
  * The example response is the same shape of thing, one table over: each
  * field is authored as coloured JSX (`value`) and as the plain string the

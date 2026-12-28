@@ -165,6 +165,7 @@ describe.each(["/api/", "/api/next/"])("the page in a bundle built for %s", (bas
   it("sends each API that sells per request to the page that shows how to pay it", async () => {
     await renderFor();
     const sellers = within(screen.getByRole("region", { name: "Already selling per request" }));
+    expect(sellers.getByText("Live on mainnet")).toBeTruthy();
     const cards = sellers.getAllByRole("link");
     expect(cards.map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "Prices API",
@@ -285,6 +286,7 @@ describe("what the page claims", () => {
     const answer = (question: string) =>
       screen.getByText(question).closest("details")!.querySelector("p")!.textContent;
     expect(answer("Mainnet or testnet?")).toMatch(/^Testnet today, mainnet soon, on the same host\./);
+    expect(answer("Mainnet or testnet?")).toContain("Only our own two APIs sell on mainnet already.");
     expect(answer("How do I get an API key?")).toContain(
       "It works on testnet today, and on mainnet once it opens.",
     );

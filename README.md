@@ -387,7 +387,8 @@ fonts. Every "Get API Key" and its "Log in" go to the hub's sign-in, `/api/login
 other links follow the prefix as the hub's do. What the design shows that the facilitator doesn't
 do yet (mainnet, the Bazaar's ranking, plain-language search, `/discovery/search`, the MCP server,
 the quota's use) keeps its place with a "Soon" tag (akot, 2026-11-23); the rest says what
-production does, on testnet, at `https://x402-facilitator.sorobanscan.com`.
+production does, on testnet, at `https://x402-facilitator.sorobanscan.com`. Only our own two APIs,
+Prices API and Soroban Scan API, sell on mainnet through it already.
 
 ## The quick start and the API reference
 
