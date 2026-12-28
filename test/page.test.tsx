@@ -173,7 +173,7 @@ it("keeps the design's placeholders", () => {
 it("offers the Soroban Scan API per request through x402, with no key", () => {
   renderAt("/api/");
   const section = document.getElementById("soroban-scan-api")!;
-  expect(within(section).getByText("LIVE ON MAINNET")).toBeTruthy();
+  expect(within(section).getByText("LIVE ON MAINNET AND TESTNET")).toBeTruthy();
   expect(section.textContent).toContain("testnet data for free testnet USDC at api-testnet.sorobanscan.com");
   expect(section.textContent).toContain("No API key, no sign-up: each request is paid in USDC through x402");
   expect(within(section).getByRole("link", { name: "Agent skill" }).getAttribute("href")).toBe(

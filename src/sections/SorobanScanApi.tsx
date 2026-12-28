@@ -63,7 +63,7 @@ export function SorobanScanApi() {
         <div className="section-head ssa-head">
           <div className="ssa-tag">
             <p className="eyebrow">Soroban Scan API</p>
-            <span className="pill pill-lg pill-live">LIVE ON MAINNET</span>
+            <span className="pill pill-lg pill-live">LIVE ON MAINNET AND TESTNET</span>
           </div>
           <h2 id="ssa-title">The explorer’s index, as an API</h2>
           <p className="section-lead">
